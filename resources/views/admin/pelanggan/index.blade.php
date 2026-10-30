@@ -194,6 +194,15 @@
         <main class="app-main">
             <div class="app-content-header">
                 <div class="container-fluid">
+
+                    @if (session('success'))
+                        <div class="alert alert-success alert-dismissible fade show mb-3" role="alert">
+                            <i class="bi bi-check-circle-fill me-2"></i> {{ session('success') }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"
+                                aria-label="Close"></button>
+                        </div>
+                    @endif
+
                     <div class="row">
                         <div class="col-sm-6">
                             <h1 class="mb-0 fs-3">Pelanggan</h1>
@@ -256,26 +265,42 @@
                                             <tbody>
                                                 @foreach ($data_pelanggan as $pelanggan)
                                                     <tr>
-                                                        <td>{{ $loop->iteration }}</td>
-                                                        <td>
-                                                            <div class="d-flex align-items-center">
-                                                                <img src="{{ asset('assets-admin/img/avatar5.png') }}"
-                                                                    alt="Avatar"
-                                                                    class="img-size-32 rounded-circle me-2" />
-                                                                <span class="fw-medium">{{ $pelanggan->nama }}</span>
-                                                            </div>
-                                                        </td>
+                                                        <td>{{ $data_pelanggan->firstItem() + $loop->index }}</td>
+                                                        <td>{{ $pelanggan->nama }}</td>
                                                         <td>{{ $pelanggan->email }}</td>
-                                                        <td>{{ $pelanggan->peran }}</td>
-                                                        <td>{{ $pelanggan->status }}</td>
+                                                        <td>
+                                                            @if ($pelanggan->peran == 'Administrator')
+                                                                <span
+                                                                    class="badge text-bg-primary">{{ $pelanggan->peran }}</span>
+                                                            @else
+                                                                <span
+                                                                    class="badge text-bg-warning">{{ $pelanggan->peran }}</span>
+                                                            @endif
+                                                        </td>
+                                                        <td>
+                                                            @if ($pelanggan->status == 'Aktif')
+                                                                <span class="badge text-bg-success">Aktif</span>
+                                                            @else
+                                                                <span class="badge text-bg-danger">Nonaktif</span>
+                                                            @endif
+                                                        </td>
                                                         <td>{{ $pelanggan->created_at }}</td>
                                                         <td class="text-end">
-                                                            <button type="button"
-                                                                class="btn btn-outline-secondary btn-sm"><i
-                                                                    class="bi bi-pencil"></i></button>
-                                                            <button type="button"
-                                                                class="btn btn-outline-danger btn-sm"><i
-                                                                    class="bi bi-trash"></i></button>
+                                                            <a href="{{ route('pelanggan.edit', $pelanggan->id) }}"
+                                                                class="btn btn-outline-secondary btn-sm">
+                                                                <i class="bi bi-pencil"></i>
+                                                            </a>
+                                                            <form
+                                                                action="{{ route('pelanggan.destroy', $pelanggan->id) }}"
+                                                                method="POST" class="d-inline"
+                                                                onsubmit="return confirm('Apakah kamu yakin ingin menghapus data pelanggan ini?')">
+                                                                @csrf
+                                                                @method('DELETE')
+                                                                <button type="submit"
+                                                                    class="btn btn-outline-danger btn-sm">
+                                                                    <i class="bi bi-trash"></i>
+                                                                </button>
+                                                            </form>
                                                         </td>
                                                     </tr>
                                                 @endforeach
@@ -283,6 +308,13 @@
                                         </table>
                                     </div>
                                 </div>
+
+                                <div class="card-footer clearfix">
+                                    <div class="float-end">
+                                        {{ $data_pelanggan->links() }}
+                                    </div>
+                                </div>
+
                             </div>
                         </div>
                     </div>

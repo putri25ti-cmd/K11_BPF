@@ -12,7 +12,7 @@ class PelangganController extends Controller
      */
     public function index()
     {
-        $data_pelanggan = Pelanggan::all();
+        $data_pelanggan = Pelanggan::paginate(10);
 
         return view('admin.pelanggan.index', compact('data_pelanggan'));
     }
@@ -30,6 +30,12 @@ class PelangganController extends Controller
      */
     public function store(Request $request)
     {
+        $request->validate([
+            'email' => 'required|email|unique:pelanggan,email'
+        ], [
+            'email.unique' => 'Email ini sudah terdaftar. Silakan gunakan email lain!'
+        ]);
+
         Pelanggan::create([
             'nama' => $request->nama,
             'email' => $request->email,
@@ -37,7 +43,7 @@ class PelangganController extends Controller
             'status' => $request->status,
         ]);
 
-        return redirect('/pelanggan');
+        return redirect('/pelanggan')->with('success', 'Data pelanggan berhasil ditambahkan!');
     }
 
     /**
@@ -53,7 +59,7 @@ class PelangganController extends Controller
      */
     public function edit(Pelanggan $pelanggan)
     {
-        //
+        return view('admin.pelanggan.edit', compact('pelanggan'));
     }
 
     /**
@@ -61,7 +67,14 @@ class PelangganController extends Controller
      */
     public function update(Request $request, Pelanggan $pelanggan)
     {
-        //
+
+        $pelanggan->update([
+            'nama' => $request->nama,
+            'peran' => $request->peran,
+            'status' => $request->status,
+        ]);
+
+        return redirect('/pelanggan')->with('success', 'Data pelanggan berhasil diperbarui!');
     }
 
     /**
@@ -69,6 +82,7 @@ class PelangganController extends Controller
      */
     public function destroy(Pelanggan $pelanggan)
     {
-        //
+        $pelanggan->delete();
+        return redirect('/pelanggan')->with('success', 'Data pelanggan berhasil dihapus!');
     }
 }

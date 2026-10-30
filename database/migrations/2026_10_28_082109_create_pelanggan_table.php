@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('pelanggan', function (Blueprint $table) {
             $table->id(); // Membuat kolom id (Primary Key, Auto Increment)
             $table->string('nama');
-            $table->string('email');
+            $table->string('email')->unique();
             $table->string('peran');
             $table->string('status');
             $table->timestamps(); // Otomatis membuat kolom created_at dan updated_at
