@@ -184,6 +184,13 @@
                             </a>
                         </li>
 
+                        <li class="nav-item">
+                            <a href="{{ route('produk.index') }}" class="nav-link">
+                                <i class="nav-icon bi bi-people"></i>
+                                <p>Produk</p>
+                            </a>
+                        </li>
+
                     </ul>
                 </nav>
             </div>
