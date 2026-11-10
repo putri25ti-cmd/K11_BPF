@@ -92,7 +92,7 @@
                     </div>
                 </form>
 
-                <ul class="navbar-nav ms-auto">                 
+                <ul class="navbar-nav ms-auto">
 
                     <!--begin::User Menu Dropdown-->
                     <li class="nav-item dropdown user-menu">
@@ -173,7 +173,7 @@
                                 <p>Pesanan</p>
                             </a>
                         </li>
-                        
+
                     </ul>
                 </nav>
             </div>
@@ -256,8 +256,8 @@
                                                 @forelse ($data_pelanggan as $p)
                                                     <tr>
                                                         <td>{{ $data_pelanggan->firstItem() + $loop->index }}</td>
-                                                        <td>{{ $p->user->name }}</td>
-                                                        <td>{{ $p->user->email }}</td>
+                                                        <td>{{ $p->nama ?? '-' }}</td>
+                                                        <td>{{ $p->user?->email ?? '-' }}</td>
                                                         <td>{{ $p->nomor_hp }}</td>
                                                         <td>
                                                             <span
