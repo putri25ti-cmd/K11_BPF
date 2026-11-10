@@ -1,9 +1,11 @@
 <?php
-
 namespace App\Http\Controllers;
 
 use App\Models\Pelanggan;
+use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 
 class PelangganController extends Controller
 {
@@ -12,7 +14,7 @@ class PelangganController extends Controller
      */
     public function index()
     {
-        $data_pelanggan = Pelanggan::paginate(10);
+        $data_pelanggan = Pelanggan::with('user')->paginate(10);
 
         return view('admin.pelanggan.index', compact('data_pelanggan'));
     }
@@ -31,17 +33,29 @@ class PelangganController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'email' => 'required|email|unique:pelanggan,email'
-        ], [
-            'email.unique' => 'Email ini sudah terdaftar. Silakan gunakan email lain!'
+            'name'     => 'required|string|max:255',
+            'email'    => 'required|email|unique:users,email',
+            'password' => 'required|min:6',
+            'nomor_hp' => 'required|string|max:15',
+            'role'     => 'required|in:admin,pelanggan',
+            'status'   => 'required|in:Aktif,Nonaktif',
         ]);
 
-        Pelanggan::create([
-            'nama' => $request->nama,
-            'email' => $request->email,
-            'peran' => $request->peran,
-            'status' => $request->status,
-        ]);
+        DB::transaction(function () use ($request) {
+            // 1. Simpan data akun ke tabel 'users'
+            $user = User::create([
+                'name'     => $request->name,
+                'email'    => $request->email,
+                'password' => Hash::make($request->password),
+                'role'     => $request->role,
+            ]);
+
+            Pelanggan::create([
+                'user_id'  => $user->id,
+                'nomor_hp' => $request->nomor_hp,
+                'status'   => $request->status,
+            ]);
+        });
 
         return redirect('/pelanggan')->with('success', 'Data pelanggan berhasil ditambahkan!');
     }
@@ -65,14 +79,37 @@ class PelangganController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, Pelanggan $pelanggan)
+    public function update(Request $request, $id)
     {
 
-        $pelanggan->update([
-            'nama' => $request->nama,
-            'peran' => $request->peran,
-            'status' => $request->status,
+        $pelanggan = Pelanggan::findOrFail($id);
+
+        $request->validate([
+            'name'     => 'required|string|max:255',
+            'email'    => 'required|email|unique:users,email,' . $pelanggan->user_id,
+            'nomor_hp' => 'required|string|max:15',
+            'role'     => 'required|in:admin,pelanggan',
+            'status'   => 'required|in:Aktif,Nonaktif',
         ]);
+
+        DB::transaction(function () use ($request, $pelanggan) {
+            $userData = [
+                'name'  => $request->name,
+                'email' => $request->email,
+                'role'  => $request->role,
+            ];
+
+            if ($request->filled('password')) {
+                $userData['password'] = Hash::make($request->password);
+            }
+
+            $pelanggan->user->update($userData);
+
+            $pelanggan->update([
+                'nomor_hp' => $request->nomor_hp,
+                'status'   => $request->status,
+            ]);
+        });
 
         return redirect('/pelanggan')->with('success', 'Data pelanggan berhasil diperbarui!');
     }
@@ -82,7 +119,11 @@ class PelangganController extends Controller
      */
     public function destroy(Pelanggan $pelanggan)
     {
-        $pelanggan->delete();
+        $pelanggan = Pelanggan::findOrFail($id);
+
+        DB::transaction(function () use ($pelanggan) {
+            $pelanggan->user->delete();
+        });
         return redirect('/pelanggan')->with('success', 'Data pelanggan berhasil dihapus!');
     }
 }

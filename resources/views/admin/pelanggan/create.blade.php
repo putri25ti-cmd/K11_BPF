@@ -39,7 +39,7 @@
             </div>
         </nav>
 
-        <!-- Sidebar dengan perbaikan menu Produk -->
+        <!-- Sidebar -->
         <aside class="app-sidebar bg-body-secondary shadow" data-bs-theme="dark">
             <div class="sidebar-brand">
                 <a href="/pelanggan" class="brand-link">
@@ -62,7 +62,6 @@
                                 <p>Pelanggan</p>
                             </a>
                         </li>
-                        <!-- Menu Produk ditambahkan agar konsisten -->
                         <li class="nav-item">
                             <a href="{{ route('produk.index') }}" class="nav-link">
                                 <i class="nav-icon bi bi-box-seam"></i>
@@ -112,34 +111,55 @@
                                 <form action="/pelanggan" method="POST">
                                     @csrf
                                     <div class="card-body">
+                                        <!-- Nama Lengkap (Masuk ke tabel users) -->
                                         <div class="mb-3">
-                                            <label for="nama" class="form-label">Nama Lengkap</label>
-                                            <input type="text" class="form-control" id="nama" name="nama"
-                                                placeholder="Masukkan nama pelanggan" required>
+                                            <label for="name" class="form-label">Nama Lengkap</label>
+                                            <input type="text" class="form-control" id="name" name="name"
+                                                value="{{ old('name') }}" placeholder="Masukkan nama pelanggan" required>
                                         </div>
 
+<<<<<<< HEAD
+=======
+                                        <!-- Nomor WhatsApp / Telepon (Masuk ke tabel pelanggan) -->
+                                        <div class="mb-3">
+                                            <label for="nomor_hp" class="form-label">Nomor WhatsApp / Telepon</label>
+                                            <input type="text" class="form-control" id="nomor_hp" name="nomor_hp"
+                                                value="{{ old('nomor_hp') }}" placeholder="Contoh: 081234567890" required>
+                                        </div>
+>>>>>>> c340a03c4c7e235f4258c35f508309361a9ed764
 
+                                        <!-- Alamat Email (Masuk ke tabel users) -->
                                         <div class="mb-3">
                                             <label for="email" class="form-label">Alamat Email</label>
                                             <input type="email"
                                                 class="form-control @error('email') is-invalid @enderror" id="email"
                                                 name="email" value="{{ old('email') }}"
                                                 placeholder="contoh@email.com" required>
-
                                             @error('email')
                                                 <div class="invalid-feedback">
                                                     {{ $message }}
                                                 </div>
                                             @enderror
                                         </div>
+
+                                        <!-- Password (Masuk ke tabel users - Wajib untuk autentikasi login) -->
                                         <div class="mb-3">
-                                            <label for="peran" class="form-label">Peran</label>
-                                            <select class="form-select" id="peran" name="peran" required>
+                                            <label for="password" class="form-label">Password Sementara</label>
+                                            <input type="password" class="form-control" id="password" name="password"
+                                                placeholder="Minimal 6 karakter" required>
+                                        </div>
+
+                                        <!-- Peran / Role (Masuk ke tabel users) -->
+                                        <div class="mb-3">
+                                            <label for="role" class="form-label">Peran</label>
+                                            <select class="form-select" id="role" name="role" required>
                                                 <option value="" disabled selected>Pilih peran...</option>
-                                                <option value="Pelanggan">Pelanggan</option>
-                                                <option value="Administrator">Administrator</option>
+                                                <option value="pelanggan">Pelanggan</option>
+                                                <option value="admin">Administrator</option>
                                             </select>
                                         </div>
+
+                                        <!-- Status (Masuk ke tabel pelanggan) -->
                                         <div class="mb-3">
                                             <label for="status" class="form-label">Status</label>
                                             <select class="form-select" id="status" name="status" required>

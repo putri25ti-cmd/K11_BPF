@@ -39,6 +39,7 @@
             </div>
         </nav>
 
+        <!-- Sidebar -->
         <aside class="app-sidebar bg-body-secondary shadow" data-bs-theme="dark">
             <div class="sidebar-brand">
                 <a href="/pelanggan" class="brand-link">
@@ -59,6 +60,12 @@
                         <li class="nav-item">
                             <a href="/pelanggan" class="nav-link active"><i class="nav-icon bi bi-people"></i>
                                 <p>Pelanggan</p>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="{{ route('produk.index') }}" class="nav-link">
+                                <i class="nav-icon bi bi-box-seam"></i>
+                                <p>Produk</p>
                             </a>
                         </li>
                     </ul>
@@ -94,45 +101,67 @@
                                 <div class="card-header">
                                     <h3 class="card-title">Form Edit Data Pelanggan</h3>
                                 </div>
-                                <form action="{{ route('pelanggan.update', $pelanggan->id) }}" method="POST">
+                                <!-- Perhatikan method PUT dan arah route update-nya -->
+                                <form action="/pelanggan/{{ $pelanggan->id }}" method="POST">
                                     @csrf
                                     @method('PUT')
                                     <div class="card-body">
+                                        <!-- Nama Lengkap (Dari relasi user) -->
                                         <div class="mb-3">
-                                            <label for="nama" class="form-label">Nama Lengkap</label>
-                                            <input type="text" class="form-control" id="nama" name="nama"
-                                                value="{{ $pelanggan->nama }}" placeholder="Masukkan nama pelanggan"
-                                                required>
+                                            <label for="name" class="form-label">Nama Lengkap</label>
+                                            <input type="text" class="form-control" id="name" name="name"
+                                                value="{{ old('name', $pelanggan->user->name) }}" placeholder="Masukkan nama pelanggan" required>
                                         </div>
+
+                                        <!-- Nomor WhatsApp / Telepon -->
+                                        <div class="mb-3">
+                                            <label for="nomor_hp" class="form-label">Nomor WhatsApp / Telepon</label>
+                                            <input type="text" class="form-control" id="nomor_hp" name="nomor_hp"
+                                                value="{{ old('nomor_hp', $pelanggan->nomor_hp) }}" placeholder="Contoh: 081234567890" required>
+                                        </div>
+
+                                        <!-- Alamat Email (Dari relasi user) -->
                                         <div class="mb-3">
                                             <label for="email" class="form-label">Alamat Email</label>
-                                            <input type="email" class="form-control text-muted" id="email"
-                                                name="email" value="{{ $pelanggan->email }}" readonly>
+                                            <input type="email"
+                                                class="form-control @error('email') is-invalid @enderror" id="email"
+                                                name="email" value="{{ old('email', $pelanggan->user->email) }}"
+                                                placeholder="contoh@email.com" required>
+                                            @error('email')
+                                                <div class="invalid-feedback">
+                                                    {{ $message }}
+                                                </div>
+                                            @enderror
                                         </div>
+
+                                        <!-- Password (Opsional: dikosongkan jika tidak ingin diubah) -->
                                         <div class="mb-3">
-                                            <label for="peran" class="form-label">Peran</label>
-                                            <select class="form-select" id="peran" name="peran" required>
-                                                <option value="Pelanggan"
-                                                    {{ $pelanggan->peran == 'Pelanggan' ? 'selected' : '' }}>Pelanggan
-                                                </option>
-                                                <option value="Administrator"
-                                                    {{ $pelanggan->peran == 'Administrator' ? 'selected' : '' }}>
-                                                    Administrator</option>
+                                            <label for="password" class="form-label">Password Baru (Opsional)</label>
+                                            <input type="password" class="form-control" id="password" name="password"
+                                                placeholder="Kosongkan jika tidak ingin mengubah password">
+                                            <small class="text-muted">Isi hanya jika ingin mengganti password akun.</small>
+                                        </div>
+
+                                        <!-- Peran / Role -->
+                                        <div class="mb-3">
+                                            <label for="role" class="form-label">Peran</label>
+                                            <select class="form-select" id="role" name="role" required>
+                                                <option value="pelanggan" {{ old('role', $pelanggan->user->role) == 'pelanggan' ? 'selected' : '' }}>Pelanggan</option>
+                                                <option value="admin" {{ old('role', $pelanggan->user->role) == 'admin' ? 'selected' : '' }}>Administrator</option>
                                             </select>
                                         </div>
+
+                                        <!-- Status -->
                                         <div class="mb-3">
                                             <label for="status" class="form-label">Status</label>
                                             <select class="form-select" id="status" name="status" required>
-                                                <option value="Aktif"
-                                                    {{ $pelanggan->status == 'Aktif' ? 'selected' : '' }}>Aktif</option>
-                                                <option value="Nonaktif"
-                                                    {{ $pelanggan->status == 'Nonaktif' ? 'selected' : '' }}>Nonaktif
-                                                </option>
+                                                <option value="Aktif" {{ old('status', $pelanggan->status) == 'Aktif' ? 'selected' : '' }}>Aktif</option>
+                                                <option value="Nonaktif" {{ old('status', $pelanggan->status) == 'Nonaktif' ? 'selected' : '' }}>Nonaktif</option>
                                             </select>
                                         </div>
                                     </div>
                                     <div class="card-footer">
-                                        <button type="submit" class="btn btn-primary">Update Data</button>
+                                        <button type="submit" class="btn btn-primary">Perbarui Data</button>
                                         <a href="/pelanggan" class="btn btn-secondary">Batal</a>
                                     </div>
                                 </form>
