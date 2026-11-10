@@ -191,6 +191,13 @@
                             </a>
                         </li>
 
+                         <li class="nav-item">
+                            <a href="{{ route('pesanan.index') }}" class="nav-link">
+                                <i class="nav-icon bi bi-speedometer"></i>
+                                <p>Pesanan</p>
+                            </a>
+                        </li>
+                        
                     </ul>
                 </nav>
             </div>

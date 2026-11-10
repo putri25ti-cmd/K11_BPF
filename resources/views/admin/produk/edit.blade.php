@@ -66,6 +66,13 @@
                                 <p>Produk</p>
                             </a>
                         </li>
+
+                        <li class="nav-item">
+                            <a href="{{ route('pesanan.index') }}" class="nav-link">
+                                <i class="nav-icon bi bi-cart-check"></i>
+                                <p>Pesanan</p>
+                            </a>
+                        </li>
                     </ul>
                 </nav>
             </div>

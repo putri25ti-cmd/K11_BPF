@@ -69,6 +69,13 @@
                                 <p>Produk</p>
                             </a>
                         </li>
+
+                        <li class="nav-item">
+                            <a href="{{ route('pesanan.index') }}" class="nav-link">
+                                <i class="nav-icon bi bi-cart-check"></i>
+                                <p>Pesanan</p>
+                            </a>
+                        </li>
                     </ul>
                 </nav>
             </div>
@@ -111,12 +118,6 @@
                                                 placeholder="Masukkan nama pelanggan" required>
                                         </div>
 
-                                        <!-- Tambahan Kolom No. WhatsApp/Telepon untuk verifikasi servis & nota digital -->
-                                        <div class="mb-3">
-                                            <label for="telepon" class="form-label">Nomor WhatsApp / Telepon</label>
-                                            <input type="text" class="form-control" id="telepon" name="telepon"
-                                                placeholder="Contoh: 081234567890" required>
-                                        </div>
 
                                         <div class="mb-3">
                                             <label for="email" class="form-label">Alamat Email</label>
