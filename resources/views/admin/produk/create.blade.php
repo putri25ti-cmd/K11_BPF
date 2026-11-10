@@ -99,7 +99,8 @@
                                 <div class="card-header">
                                     <h3 class="card-title">Form Data Produk</h3>
                                 </div>
-                                <form action="{{ route('produk.store') }}" method="POST">
+                                <!-- Tambahkan enctype di bawah ini agar file foto bisa terkirim -->
+                                <form action="{{ route('produk.store') }}" method="POST" enctype="multipart/form-data">
                                     @csrf
                                     <div class="card-body">
                                         <div class="mb-3">
@@ -107,6 +108,14 @@
                                             <input type="text" class="form-control" id="nama_produk" name="nama_produk"
                                                 placeholder="Masukkan nama produk" required>
                                         </div>
+
+                                        <!-- INPUT FOTO PRODUK BARU -->
+                                        <div class="mb-3">
+                                            <label for="foto" class="form-label">Foto Produk</label>
+                                            <input type="file" class="form-control" id="foto" name="foto" accept="image/*" required>
+                                            <div class="form-text">Format: JPG, JPEG, PNG, atau WEBP.</div>
+                                        </div>
+
                                         <div class="mb-3">
                                             <label for="kategori" class="form-label">Kategori</label>
                                             <input type="text" class="form-control" id="kategori" name="kategori"

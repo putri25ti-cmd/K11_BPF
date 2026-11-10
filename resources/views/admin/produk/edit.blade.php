@@ -95,11 +95,11 @@
                 <div class="container-fluid">
                     <div class="row">
                         <div class="col-md-12">
-                            <div class="card card-warning card-outline mb-4">
+                            <div class="card card-primary card-outline mb-4">
                                 <div class="card-header">
                                     <h3 class="card-title">Form Edit Data Produk</h3>
                                 </div>
-                                <form action="{{ route('produk.update', $produk->id) }}" method="POST">
+                                <form action="{{ route('produk.update', $produk->id) }}" method="POST" enctype="multipart/form-data">
                                     @csrf
                                     @method('PUT')
                                     <div class="card-body">
@@ -108,6 +108,19 @@
                                             <input type="text" class="form-control" id="nama_produk" name="nama_produk"
                                                 value="{{ old('nama_produk', $produk->nama_produk) }}" required>
                                         </div>
+
+                                        <!-- INPUT FOTO PRODUK (DENGAN PREVIEW FOTO LAMA) -->
+                                        <div class="mb-3">
+                                            <label for="foto" class="form-label">Foto Produk</label>
+                                            @if ($produk->foto)
+                                                <div class="mb-2">
+                                                    <img src="{{ asset('storage/produk/' . $produk->foto) }}" alt="Foto Produk" class="img-thumbnail" style="width: 80px; height: 80px; object-fit: cover;">
+                                                </div>
+                                            @endif
+                                            <input type="file" class="form-control" id="foto" name="foto" accept="image/*">
+                                            <div class="form-text">Biarkan kosong jika tidak ingin mengubah foto. Format: JPG, PNG, WEBP.</div>
+                                        </div>
+
                                         <div class="mb-3">
                                             <label for="kategori" class="form-label">Kategori</label>
                                             <input type="text" class="form-control" id="kategori" name="kategori"
@@ -116,7 +129,7 @@
                                         <div class="mb-3">
                                             <label for="harga" class="form-label">Harga (Rp)</label>
                                             <input type="number" class="form-control" id="harga" name="harga"
-                                                value="{{ old('harga', intval($produk->harga)) }}" required>
+                                                value="{{ old('harga', $produk->harga) }}" required>
                                         </div>
                                         <div class="mb-3">
                                             <label for="stok" class="form-label">Stok</label>
@@ -125,7 +138,7 @@
                                         </div>
                                     </div>
                                     <div class="card-footer">
-                                        <button type="submit" class="btn btn-warning">Perbarui Data</button>
+                                        <button type="submit" class="btn btn-primary">Perbarui Data</button>
                                         <a href="{{ route('produk.index') }}" class="btn btn-secondary">Batal</a>
                                     </div>
                                 </form>

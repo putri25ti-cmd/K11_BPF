@@ -14,8 +14,9 @@ return new class extends Migration
         Schema::create('produk', function (Blueprint $table) {
             $table->id();
             $table->string('nama_produk');
+            $table->string('foto')->nullable();
             $table->string('kategori');
-            $table->decimal('harga', 12, 2); // Menggunakan decimal untuk harga 
+            $table->decimal('harga', 12, 2); // Menggunakan decimal untuk harga
             $table->integer('stok');
             $table->timestamps();
         });

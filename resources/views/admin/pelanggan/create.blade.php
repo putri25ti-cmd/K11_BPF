@@ -39,6 +39,7 @@
             </div>
         </nav>
 
+        <!-- Sidebar dengan perbaikan menu Produk -->
         <aside class="app-sidebar bg-body-secondary shadow" data-bs-theme="dark">
             <div class="sidebar-brand">
                 <a href="/pelanggan" class="brand-link">
@@ -59,6 +60,13 @@
                         <li class="nav-item">
                             <a href="/pelanggan" class="nav-link active"><i class="nav-icon bi bi-people"></i>
                                 <p>Pelanggan</p>
+                            </a>
+                        </li>
+                        <!-- Menu Produk ditambahkan agar konsisten -->
+                        <li class="nav-item">
+                            <a href="{{ route('produk.index') }}" class="nav-link">
+                                <i class="nav-icon bi bi-box-seam"></i>
+                                <p>Produk</p>
                             </a>
                         </li>
                     </ul>
@@ -102,6 +110,14 @@
                                             <input type="text" class="form-control" id="nama" name="nama"
                                                 placeholder="Masukkan nama pelanggan" required>
                                         </div>
+
+                                        <!-- Tambahan Kolom No. WhatsApp/Telepon untuk verifikasi servis & nota digital -->
+                                        <div class="mb-3">
+                                            <label for="telepon" class="form-label">Nomor WhatsApp / Telepon</label>
+                                            <input type="text" class="form-control" id="telepon" name="telepon"
+                                                placeholder="Contoh: 081234567890" required>
+                                        </div>
+
                                         <div class="mb-3">
                                             <label for="email" class="form-label">Alamat Email</label>
                                             <input type="email"

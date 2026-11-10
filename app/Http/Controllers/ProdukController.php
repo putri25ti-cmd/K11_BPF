@@ -2,88 +2,92 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Produk;
 use Illuminate\Http\Request;
+use App\Models\Produk;
+use Illuminate\Support\Facades\Storage;
 
 class ProdukController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
     public function index()
     {
-        $data_produk = Produk::paginate(5);
+        $data_produk = Produk::paginate(10);
         return view('admin.produk.index', compact('data_produk'));
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
     public function create()
     {
         return view('admin.produk.create');
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
     public function store(Request $request)
     {
         $request->validate([
-            'nama_produk' => 'required',
-            'kategori' => 'required',
-            'harga' => 'required|numeric',
-            'stok' => 'required|integer',
+            'nama_produk' => 'required|string|max:255',
+            'foto'        => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048', // Validasi file gambar
+            'kategori'    => 'required|string',
+            'harga'       => 'required|numeric',
+            'stok'        => 'required|integer',
         ]);
 
-        Produk::create($request->all());
+        $input = $request->all();
 
-        return redirect()->route('produk.index')->with('success', 'Data produk berhasil ditambahkan!');
+        // Cek jika ada file foto yang di-upload
+        if ($request->hasFile('foto')) {
+            $file = $request->file('foto');
+            $nama_foto = time() . '_' . $file->getClientOriginalName();
+            // Simpan ke folder public/storage/produk
+            $file->move(public_path('storage/produk'), $nama_foto);
+            $input['foto'] = $nama_foto;
+        }
+
+        Produk::create($input);
+
+        return redirect()->route('produk.index')->with('success', 'Produk berhasil ditambahkan!');
     }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(string $id)
+    public function edit(Produk $produk)
     {
-        //
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(string $id)
-    {
-        $produk = Produk::findOrFail($id);
         return view('admin.produk.edit', compact('produk'));
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, string $id)
+    public function update(Request $request, Produk $produk)
     {
         $request->validate([
-            'nama_produk' => 'required',
-            'kategori' => 'required',
-            'harga' => 'required|numeric',
-            'stok' => 'required|integer',
+            'nama_produk' => 'required|string|max:255',
+            'foto'        => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
+            'kategori'    => 'required|string',
+            'harga'       => 'required|numeric',
+            'stok'        => 'required|integer',
         ]);
 
-        $produk = Produk::findOrFail($id);
-        $produk->update($request->all());
+        $input = $request->all();
 
-        return redirect()->route('produk.index')->with('success', 'Data produk berhasil diperbarui!');
+        if ($request->hasFile('foto')) {
+            // Hapus foto lama jika ada
+            if ($produk->foto && file_exists(public_path('storage/produk/' . $produk->foto))) {
+                unlink(public_path('storage/produk/' . $produk->foto));
+            }
+
+            $file = $request->file('foto');
+            $nama_foto = time() . '_' . $file->getClientOriginalName();
+            $file->move(public_path('storage/produk'), $nama_foto);
+            $input['foto'] = $nama_foto;
+        }
+
+        $produk->update($input);
+
+        return redirect()->route('produk.index')->with('success', 'Produk berhasil diperbarui!');
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(string $id)
+    public function destroy(Produk $produk)
     {
-        $produk = Produk::findOrFail($id);
+        if ($produk->foto && file_exists(public_path('storage/produk/' . $produk->foto))) {
+            unlink(public_path('storage/produk/' . $produk->foto));
+        }
+
         $produk->delete();
 
-        return redirect()->route('produk.index')->with('success', 'Data produk berhasil dihapus!');
+        return redirect()->route('produk.index')->with('success', 'Produk berhasil dihapus!');
     }
 }
+
