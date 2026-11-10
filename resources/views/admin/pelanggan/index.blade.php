@@ -167,7 +167,7 @@
                             </a>
                         </li>
 
-                         <li class="nav-item">
+                        <li class="nav-item">
                             <a href="{{ route('pesanan.index') }}" class="nav-link">
                                 <i class="nav-icon bi bi-speedometer"></i>
                                 <p>Pesanan</p>
@@ -246,9 +246,8 @@
                                                     <th>No</th>
                                                     <th>Pelanggan</th>
                                                     <th>Email</th>
-                                                    <th>Peran</th>
+                                                    <th>No. HP</th>
                                                     <th>Status</th>
-                                                    <th>Dibuat</th>
                                                     <th class="text-end">Aksi</th>
                                                 </tr>
                                             </thead>
@@ -256,8 +255,8 @@
                                                 @forelse ($data_pelanggan as $p)
                                                     <tr>
                                                         <td>{{ $data_pelanggan->firstItem() + $loop->index }}</td>
-                                                        <td>{{ $p->nama ?? '-' }}</td>
-                                                        <td>{{ $p->user?->email ?? '-' }}</td>
+                                                        <td>{{ $p->user->name ?? '-' }}</td>
+                                                        <td>{{ $p->user->email ?? '-' }}</td>
                                                         <td>{{ $p->nomor_hp }}</td>
                                                         <td>
                                                             <span
@@ -265,7 +264,7 @@
                                                                 {{ $p->status }}
                                                             </span>
                                                         </td>
-                                                        <td>
+                                                        <td class="text-end">
                                                             <a href="/pelanggan/{{ $p->id }}/edit"
                                                                 class="btn btn-warning btn-sm">Edit</a>
                                                             <form action="/pelanggan/{{ $p->id }}"
