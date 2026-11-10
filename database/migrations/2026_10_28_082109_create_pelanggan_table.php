@@ -12,12 +12,11 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('pelanggan', function (Blueprint $table) {
-            $table->id(); // Membuat kolom id (Primary Key, Auto Increment)
-            $table->string('nama');
-            $table->string('email')->unique();
-            $table->string('peran');
-            $table->string('status');
-            $table->timestamps(); // Otomatis membuat kolom created_at dan updated_at
+            $table->id();
+            $table->foreignId('user_id')->constrained('users')->onDelete('cascade');
+            $table->string('nomor_hp');
+            $table->enum('status', ['Aktif', 'Nonaktif'])->default('Aktif');
+            $table->timestamps();
         });
     }
 

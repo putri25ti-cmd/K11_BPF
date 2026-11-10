@@ -92,31 +92,7 @@
                     </div>
                 </form>
 
-                <ul class="navbar-nav ms-auto">
-                    <!--begin::Messages Dropdown Menu-->
-                    <li class="nav-item dropdown">
-                        <a class="nav-link" data-bs-toggle="dropdown" href="#" aria-label="Pesan: 1 belum dibaca">
-                            <i class="bi bi-chat-text"></i>
-                            <span class="navbar-badge badge text-bg-danger">1</span>
-                        </a>
-                        <div class="dropdown-menu dropdown-menu-lg dropdown-menu-end">
-                            <a href="#" class="dropdown-item">
-                                <div class="d-flex">
-                                    <div class="flex-shrink-0">
-                                        <img src="{{ asset('assets-admin/img/user1-128x128.jpg') }}" alt=""
-                                            class="img-size-50 rounded-circle me-3" />
-                                    </div>
-                                    <div class="flex-grow-1">
-                                        <p class="dropdown-item-title">
-                                            Budi Santoso
-                                        </p>
-                                        <p class="fs-7">Tolong periksa laporan terbaru...</p>
-                                    </div>
-                                </div>
-                            </a>
-                        </div>
-                    </li>
-                    <!--end::Messages Dropdown Menu-->
+                <ul class="navbar-nav ms-auto">                 
 
                     <!--begin::User Menu Dropdown-->
                     <li class="nav-item dropdown user-menu">
@@ -270,47 +246,38 @@
                                                 </tr>
                                             </thead>
                                             <tbody>
-                                                @foreach ($data_pelanggan as $pelanggan)
+                                                @forelse ($data_pelanggan as $p)
                                                     <tr>
                                                         <td>{{ $data_pelanggan->firstItem() + $loop->index }}</td>
-                                                        <td>{{ $pelanggan->nama }}</td>
-                                                        <td>{{ $pelanggan->email }}</td>
+                                                        <td>{{ $p->user->name }}</td>
+                                                        <td>{{ $p->user->email }}</td>
+                                                        <td>{{ $p->nomor_hp }}</td>
                                                         <td>
-                                                            @if ($pelanggan->peran == 'Administrator')
-                                                                <span
-                                                                    class="badge text-bg-primary">{{ $pelanggan->peran }}</span>
-                                                            @else
-                                                                <span
-                                                                    class="badge text-bg-warning">{{ $pelanggan->peran }}</span>
-                                                            @endif
+                                                            <span
+                                                                class="badge {{ $p->status == 'Aktif' ? 'bg-success' : 'bg-danger' }}">
+                                                                {{ $p->status }}
+                                                            </span>
                                                         </td>
                                                         <td>
-                                                            @if ($pelanggan->status == 'Aktif')
-                                                                <span class="badge text-bg-success">Aktif</span>
-                                                            @else
-                                                                <span class="badge text-bg-danger">Nonaktif</span>
-                                                            @endif
-                                                        </td>
-                                                        <td>{{ $pelanggan->created_at }}</td>
-                                                        <td class="text-end">
-                                                            <a href="{{ route('pelanggan.edit', $pelanggan->id) }}"
-                                                                class="btn btn-outline-secondary btn-sm">
-                                                                <i class="bi bi-pencil"></i>
-                                                            </a>
-                                                            <form
-                                                                action="{{ route('pelanggan.destroy', $pelanggan->id) }}"
+                                                            <a href="/pelanggan/{{ $p->id }}/edit"
+                                                                class="btn btn-warning btn-sm">Edit</a>
+                                                            <form action="/pelanggan/{{ $p->id }}"
                                                                 method="POST" class="d-inline"
-                                                                onsubmit="return confirm('Apakah kamu yakin ingin menghapus data pelanggan ini?')">
+                                                                onsubmit="return confirm('Yakin ingin menghapus?')">
                                                                 @csrf
                                                                 @method('DELETE')
                                                                 <button type="submit"
-                                                                    class="btn btn-outline-danger btn-sm">
-                                                                    <i class="bi bi-trash"></i>
-                                                                </button>
+                                                                    class="btn btn-danger btn-sm">Hapus</button>
                                                             </form>
                                                         </td>
                                                     </tr>
-                                                @endforeach
+                                                @empty
+                                                    <tr>
+                                                        <td colspan="6" class="text-center py-4 text-muted">
+                                                            Belum ada data pelanggan yang ditambahkan.
+                                                        </td>
+                                                    </tr>
+                                                @endforelse
                                             </tbody>
                                         </table>
                                     </div>

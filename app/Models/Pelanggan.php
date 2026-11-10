@@ -3,15 +3,17 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class Pelanggan extends Model
 {
-    protected $table = 'pelanggan';
+    use HasFactory;
 
-    protected $fillable = [
-        'nama',
-        'email',
-        'peran',
-        'status'
-    ];
+    protected $table = 'pelanggan'; 
+    protected $guarded = ['id'];
+
+    public function user()
+    {
+        return $this->belongsTo(User::class);
+    }
 }
