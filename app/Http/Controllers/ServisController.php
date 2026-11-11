@@ -22,15 +22,16 @@ class ServisController extends Controller
         return view('admin.servis.create', compact('data_pelanggan'));
     }
 
-    // Menyimpan data servis baru
+    // Menyimpan data servis baru dan generate nomor tiket otomatis
     public function store(Request $request)
     {
         $request->validate([
             'pelanggan_id' => 'required',
             'keluhan_kerusakan' => 'required|string',
-            'metode_pembayaran' => 'required',
+            'metode_pembayaran' => 'required|string|max:50',
         ]);
 
+        // Generate nomor tiket otomatis (Contoh: TIKET-20261110-A1B2)
         $nomorTiket = 'TIKET-' . date('Ymd') . '-' . strtoupper(substr(uniqid(), -4));
 
         Servis::create([
@@ -46,7 +47,34 @@ class ServisController extends Controller
         return redirect()->route('servis.index')->with('success', 'Tiket servis berhasil dibuat dengan nomor: ' . $nomorTiket);
     }
 
-    // Fungsi untuk memperbarui status servis, total biaya, dan status pembayaran
+    // Menampilkan form edit servis
+    public function edit($id)
+    {
+        $servis = Servis::findOrFail($id);
+        $data_pelanggan = Pelanggan::all();
+        return view('admin.servis.edit', compact('servis', 'data_pelanggan'));
+    }
+
+    // Memperbarui data servis dari form edit
+    public function update(Request $request, $id)
+    {
+        $servis = Servis::findOrFail($id);
+
+        $request->validate([
+            'pelanggan_id' => 'required',
+            'keluhan_kerusakan' => 'required|string',
+            'status_servis' => 'required',
+            'total_biaya' => 'required|numeric',
+            'status_pembayaran' => 'required',
+            'metode_pembayaran' => 'required|string|max:50',
+        ]);
+
+        $servis->update($request->all());
+
+        return redirect()->route('servis.index')->with('success', 'Data servis berhasil diperbarui!');
+    }
+
+    // Fungsi untuk memperbarui status servis secara cepat (opsional)
     public function updateStatus(Request $request, $id)
     {
         $servis = Servis::findOrFail($id);

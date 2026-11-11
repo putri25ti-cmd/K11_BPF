@@ -119,11 +119,15 @@ class PelangganController extends Controller
      */
     public function destroy(Pelanggan $pelanggan)
     {
-        $pelanggan = Pelanggan::findOrFail($id);
-
         DB::transaction(function () use ($pelanggan) {
-            $pelanggan->user->delete();
+            // Hapus user terkait jika ada
+            if ($pelanggan->user) {
+                $pelanggan->user->delete();
+            }
+            // Hapus data pelanggannya
+            $pelanggan->delete();
         });
+
         return redirect('/pelanggan')->with('success', 'Data pelanggan berhasil dihapus!');
     }
 }

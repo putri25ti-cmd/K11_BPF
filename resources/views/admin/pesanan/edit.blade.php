@@ -148,14 +148,7 @@
                                                 value="{{ $pesanan->total_harga }}" required>
                                         </div>
 
-                                        <div class="mb-3">
-                                            <label for="status_pesanan" class="form-label">Status Pesanan</label>
-                                            <select name="status_pesanan" id="status_pesanan" class="form-select" required>
-                                                <option value="Pending" {{ $pesanan->status_pesanan == 'Pending' ? 'selected' : '' }}>Pending</option>
-                                                <option value="Diproses" {{ $pesanan->status_pesanan == 'Diproses' ? 'selected' : '' }}>Diproses</option>
-                                                <option value="Selesai" {{ $pesanan->status_pesanan == 'Selesai' ? 'selected' : '' }}>Selesai</option>
-                                            </select>
-                                        </div>
+                                
                                     </div>
                                     <div class="card-footer">
                                         <button type="submit" class="btn btn-primary">Perbarui Pesanan</button>

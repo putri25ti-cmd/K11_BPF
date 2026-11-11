@@ -145,14 +145,7 @@
                                                 placeholder="Masukkan total harga" required>
                                         </div>
 
-                                        <div class="mb-3">
-                                            <label for="status_pesanan" class="form-label">Status Pesanan</label>
-                                            <select name="status_pesanan" id="status_pesanan" class="form-select" required>
-                                                <option value="Pending">Pending</option>
-                                                <option value="Diproses">Diproses</option>
-                                                <option value="Selesai">Selesai</option>
-                                            </select>
-                                        </div>
+                                        
                                     </div>
                                     <div class="card-footer">
                                         <button type="submit" class="btn btn-primary">Simpan Pesanan</button>

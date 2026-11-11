@@ -114,42 +114,39 @@
                                 <form action="{{ route('servis.store') }}" method="POST">
                                     @csrf
                                     <div class="card-body">
+                                        <!-- Pilih Pelanggan -->
                                         <div class="mb-3">
                                             <label for="pelanggan_id" class="form-label">Pelanggan</label>
                                             <select class="form-control" id="pelanggan_id" name="pelanggan_id" required>
                                                 <option value="">-- Pilih Pelanggan --</option>
                                                 @foreach ($data_pelanggan as $pelanggan)
-                                                    <option value="{{ $pelanggan->id }}">{{ $pelanggan->nama }} ({{ $pelanggan->no_hp ?? '-' }})</option>
+                                                    <option value="{{ $pelanggan->id }}">
+                                                        {{ $pelanggan->nama ?? ($pelanggan->user->name ?? 'Pelanggan #' . $pelanggan->id) }}
+                                                        ({{ $pelanggan->nomor_hp ?? '-' }})
+                                                    </option>
                                                 @endforeach
                                             </select>
                                         </div>
 
+                                        <!-- Keluhan Kerusakan -->
                                         <div class="mb-3">
-                                            <label for="nomor_tiket" class="form-label">Nomor Tiket</label>
-                                            <input type="text" class="form-control" id="nomor_tiket" name="nomor_tiket"
-                                                value="SRV-{{ date('Ymd') }}-{{ rand(100, 999) }}" required>
-                                        </div>
-
-                                        <div class="mb-3">
-                                            <label for="keluhan" class="form-label">Keluhan Kerusakan</label>
-                                            <textarea class="form-control" id="keluhan" name="keluhan" rows="3"
+                                            <label for="keluhan_kerusakan" class="form-label">Keluhan Kerusakan</label>
+                                            <textarea class="form-control" id="keluhan_kerusakan" name="keluhan_kerusakan" rows="3"
                                                 placeholder="Contoh: Layar LCD pecah dan baterai cepat habis" required></textarea>
                                         </div>
 
-                                        <div class="mb-3">
-                                            <label for="status" class="form-label">Status Servis</label>
-                                            <select class="form-control" id="status" name="status" required>
-                                                <option value="Proses Pengecekan">Proses Pengecekan</option>
-                                                <option value="Dalam Perbaikan">Dalam Perbaikan</option>
-                                                <option value="Selesai">Selesai</option>
-                                                <option value="Diambil">Diambil</option>
-                                            </select>
-                                        </div>
-
+                                        <!-- Estimasi Total Biaya -->
                                         <div class="mb-3">
                                             <label for="total_biaya" class="form-label">Estimasi Total Biaya (Rp)</label>
                                             <input type="number" class="form-control" id="total_biaya" name="total_biaya"
                                                 placeholder="Masukkan perkiraan biaya servis" required>
+                                        </div>
+
+                                        <!-- Metode Pembayaran -->
+                                        <div class="mb-3">
+                                            <label for="metode_pembayaran" class="form-label">Metode Pembayaran</label>
+                                            <input type="text" class="form-control" id="metode_pembayaran" name="metode_pembayaran"
+                                                placeholder="Contoh: Tunai / Transfer" required>
                                         </div>
                                     </div>
                                     <div class="card-footer">

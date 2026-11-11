@@ -66,7 +66,7 @@
                                 <p>Produk</p>
                             </a>
                         </li>
-                        
+
                         <li class="nav-item">
                             <a href="{{ route('pesanan.index') }}" class="nav-link active"><i class="nav-icon bi bi-cart-check"></i>
                                 <p>Pesanan</p>
@@ -133,7 +133,6 @@
                                                     <th>Produk Dipesan</th>
                                                     <th>Jumlah</th>
                                                     <th>Total Harga</th>
-                                                    <th>Status</th>
                                                     <th class="text-end">Aksi</th>
                                                 </tr>
                                             </thead>
@@ -146,26 +145,17 @@
                                                         <td>{{ $item->produk->nama_produk ?? '-' }}</td>
                                                         <td>{{ $item->jumlah }}</td>
                                                         <td>Rp {{ number_format($item->total_harga, 0, ',', '.') }}</td>
-                                                        <td>
-                                                            <span class="badge text-bg-secondary">{{ $item->status_pesanan }}</span>
-                                                        </td>
                                                         <td class="text-end">
-                                                            <!-- Form ganti status cepat -->
-                                                            <form action="{{ route('pesanan.update', $item->id) }}" method="POST" class="d-inline">
-                                                                @csrf
-                                                                @method('PUT')
-                                                                <select name="status_pesanan" onchange="this.form.submit()" class="form-select form-select-sm d-inline-block w-auto me-1">
-                                                                    <option value="Pending" {{ $item->status_pesanan == 'Pending' ? 'selected' : '' }}>Pending</option>
-                                                                    <option value="Diproses" {{ $item->status_pesanan == 'Diproses' ? 'selected' : '' }}>Diproses</option>
-                                                                    <option value="Selesai" {{ $item->status_pesanan == 'Selesai' ? 'selected' : '' }}>Selesai</option>
-                                                                </select>
-                                                            </form>
+                                                            <!-- Tombol Edit (Pensil) -->
+                                                            <a href="{{ route('pesanan.edit', $item->id) }}" class="btn btn-outline-secondary btn-sm" title="Edit">
+                                                                <i class="bi bi-pencil"></i>
+                                                            </a>
 
                                                             <!-- Tombol Hapus -->
                                                             <form action="{{ route('pesanan.destroy', $item->id) }}" method="POST" class="d-inline" onsubmit="return confirm('Yakin ingin menghapus data pesanan ini?')">
                                                                 @csrf
                                                                 @method('DELETE')
-                                                                <button type="submit" class="btn btn-outline-danger btn-sm">
+                                                                <button type="submit" class="btn btn-outline-danger btn-sm" title="Hapus">
                                                                     <i class="bi bi-trash"></i>
                                                                 </button>
                                                             </form>
@@ -173,7 +163,7 @@
                                                     </tr>
                                                 @empty
                                                     <tr>
-                                                        <td colspan="8" class="text-center py-4 text-muted">
+                                                        <td colspan="7" class="text-center py-4 text-muted">
                                                             Belum ada data pesanan yang ditambahkan.
                                                         </td>
                                                     </tr>
