@@ -132,13 +132,6 @@
                 </a>
             </div>
 
-            <div class="sidebar-search" role="search">
-                <label for="sidebar-search-input" class="visually-hidden">Saring menu</label>
-                <input type="search" id="sidebar-search-input" class="form-control form-control-sm"
-                    placeholder="Saring menu…" autocomplete="off" data-lte-toggle="sidebar-search"
-                    data-lte-target="#navigation" />
-            </div>
-
             <div class="sidebar-wrapper">
                 <nav class="mt-2" aria-label="Main navigation">
                     <ul class="nav sidebar-menu flex-column" data-lte-toggle="treeview" data-accordion="false"
@@ -171,6 +164,13 @@
                             <a href="{{ route('pesanan.index') }}" class="nav-link">
                                 <i class="nav-icon bi bi-cart-check"></i>
                                 <p>Pesanan</p>
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a href="{{ route('servis.index') }}" class="nav-link">
+                                <i class="nav-icon bi bi-tools"></i>
+                                <p>Servis HP</p>
                             </a>
                         </li>
 
@@ -246,6 +246,7 @@
                                                     <th>No</th>
                                                     <th>Pelanggan</th>
                                                     <th>Email</th>
+                                                    <th>Peran</th>
                                                     <th>No. HP</th>
                                                     <th>Status</th>
                                                     <th class="text-end">Aksi</th>
@@ -257,6 +258,20 @@
                                                         <td>{{ $data_pelanggan->firstItem() + $loop->index }}</td>
                                                         <td>{{ $p->user->name ?? '-' }}</td>
                                                         <td>{{ $p->user->email ?? '-' }}</td>
+
+                                                        <!-- Kolom Peran dengan Badge Dinamis -->
+                                                        <!-- Kolom Peran dengan Warna yang Lebih Sinkron -->
+                                                        <td>
+    @php
+        $role = strtolower($p->role ?? ($p->user->role ?? 'pelanggan'));
+        $isAdmin = ($role == 'admin' || $role == 'administrator');
+    @endphp
+
+    <span class="badge {{ $isAdmin ? 'bg-primary' : 'bg-secondary' }}">
+        {{ $isAdmin ? 'Administrator' : 'Pelanggan' }}
+    </span>
+</td>
+
                                                         <td>{{ $p->nomor_hp }}</td>
                                                         <td>
                                                             <span
@@ -266,20 +281,26 @@
                                                         </td>
                                                         <td class="text-end">
                                                             <a href="/pelanggan/{{ $p->id }}/edit"
-                                                                class="btn btn-warning btn-sm">Edit</a>
+                                                                class="btn btn-outline-secondary btn-sm"
+                                                                title="Edit">
+                                                                <i class="bi bi-pencil"></i>
+                                                            </a>
                                                             <form action="/pelanggan/{{ $p->id }}"
                                                                 method="POST" class="d-inline"
                                                                 onsubmit="return confirm('Yakin ingin menghapus?')">
                                                                 @csrf
                                                                 @method('DELETE')
                                                                 <button type="submit"
-                                                                    class="btn btn-danger btn-sm">Hapus</button>
+                                                                    class="btn btn-outline-danger btn-sm"
+                                                                    title="Hapus">
+                                                                    <i class="bi bi-trash"></i>
+                                                                </button>
                                                             </form>
                                                         </td>
                                                     </tr>
                                                 @empty
                                                     <tr>
-                                                        <td colspan="6" class="text-center py-4 text-muted">
+                                                        <td colspan="7" class="text-center py-4 text-muted">
                                                             Belum ada data pelanggan yang ditambahkan.
                                                         </td>
                                                     </tr>

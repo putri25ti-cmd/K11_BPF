@@ -11,14 +11,14 @@ class ServisController extends Controller
     // Menampilkan daftar servis di panel admin
     public function index()
     {
-        $data_servis = Servis::with('pelanggan')->latest()->get();
+        $data_servis = Servis::with(['pelanggan.user', 'pelanggan'])->latest()->get();
         return view('admin.servis.index', compact('data_servis'));
     }
 
     // Menampilkan form tambah servis
     public function create()
     {
-        $data_pelanggan = Pelanggan::all();
+        $data_pelanggan = Pelanggan::with('user')->get();
         return view('admin.servis.create', compact('data_pelanggan'));
     }
 
@@ -51,7 +51,7 @@ class ServisController extends Controller
     public function edit($id)
     {
         $servis = Servis::findOrFail($id);
-        $data_pelanggan = Pelanggan::all();
+        $data_pelanggan = Pelanggan::with('user')->get();
         return view('admin.servis.edit', compact('servis', 'data_pelanggan'));
     }
 

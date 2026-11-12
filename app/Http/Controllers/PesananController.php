@@ -11,13 +11,14 @@ class PesananController extends Controller
 {
     public function index()
     {
-        $pesanan = Pesanan::with(['pelanggan', 'produk'])->latest()->get();
+        $pesanan = Pesanan::with(['pelanggan.user', 'produk'])->latest()->get();
         return view('admin.pesanan.index', compact('pesanan'));
     }
 
     public function create()
     {
-        $pelanggan = Pelanggan::all();
+        // Perbaikan: gunakan ->get() setelah with('user')
+        $pelanggan = Pelanggan::with('user')->get();
         $produk = Produk::all();
         return view('admin.pesanan.create', compact('pelanggan', 'produk'));
     }
@@ -41,7 +42,8 @@ class PesananController extends Controller
     public function edit($id)
     {
         $pesanan = Pesanan::findOrFail($id);
-        $pelanggan = Pelanggan::all();
+        // Perbaikan: gunakan ->get() setelah with('user')
+        $pelanggan = Pelanggan::with('user')->get();
         $produk = Produk::all();
         return view('admin.pesanan.edit', compact('pesanan', 'pelanggan', 'produk'));
     }
@@ -50,7 +52,6 @@ class PesananController extends Controller
     {
         $pesanan = Pesanan::findOrFail($id);
 
-        // Cek apakah yang dikirim hanya status saja (dari dropdown tabel index) atau form edit lengkap
         if ($request->has('status_pesanan') && count($request->all()) == 2) {
             $pesanan->status_pesanan = $request->status_pesanan;
             $pesanan->save();

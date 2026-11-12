@@ -94,12 +94,6 @@
                 </a>
             </div>
 
-            <div class="sidebar-search" role="search">
-                <label for="sidebar-search-input" class="visually-hidden">Saring menu</label>
-                <input type="search" id="sidebar-search-input" class="form-control form-control-sm"
-                    placeholder="Saring menu…" autocomplete="off" data-lte-toggle="sidebar-search"
-                    data-lte-target="#navigation" />
-            </div>
 
             <div class="sidebar-wrapper">
                 <nav class="mt-2" aria-label="Main navigation">
@@ -127,10 +121,17 @@
                             </a>
                         </li>
 
-                         <li class="nav-item">
+                        <li class="nav-item">
                             <a href="{{ route('pesanan.index') }}" class="nav-link">
                                 <i class="nav-icon bi bi-cart-check"></i>
                                 <p>Pesanan</p>
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a href="{{ route('servis.index') }}" class="nav-link">
+                                <i class="nav-icon bi bi-tools"></i>
+                                <p>Servis HP</p>
                             </a>
                         </li>
 

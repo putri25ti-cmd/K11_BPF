@@ -72,6 +72,15 @@
                                 <p>Pesanan</p>
                             </a>
                         </li>
+
+                         <li class="nav-item">
+                            <a href="{{ route('servis.index') }}" class="nav-link">
+                                <i class="nav-icon bi bi-tools"></i>
+                                <p>Servis HP</p>
+                            </a>
+                        </li>
+
+                        
                     </ul>
                 </nav>
             </div>
@@ -141,7 +150,7 @@
                                                     <tr>
                                                         <td>{{ $index + 1 }}</td>
                                                         <td><strong>{{ $item->kode_pesanan }}</strong></td>
-                                                        <td>{{ $item->pelanggan->nama ?? '-' }}</td>
+                                                        <td>{{ $item->pelanggan->user->name ?? ($item->pelanggan->nama ?? '-') }}</td>
                                                         <td>{{ $item->produk->nama_produk ?? '-' }}</td>
                                                         <td>{{ $item->jumlah }}</td>
                                                         <td>Rp {{ number_format($item->total_harga, 0, ',', '.') }}</td>

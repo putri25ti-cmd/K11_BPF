@@ -62,13 +62,29 @@
                             </a>
                         </li>
                         <li class="nav-item">
-                            <a href="{{ route('produk.index') }}" class="nav-link"><i class="nav-icon bi bi-box-seam"></i>
+                            <a href="{{ route('produk.index') }}" class="nav-link"><i
+                                    class="nav-icon bi bi-box-seam"></i>
                                 <p>Produk</p>
                             </a>
                         </li>
                         <li class="nav-item">
-                            <a href="{{ route('pesanan.index') }}" class="nav-link active"><i class="nav-icon bi bi-cart-check"></i>
+                            <a href="{{ route('pesanan.index') }}" class="nav-link active"><i
+                                    class="nav-icon bi bi-cart-check"></i>
                                 <p>Pesanan</p>
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a href="{{ route('servis.index') }}" class="nav-link">
+                                <i class="nav-icon bi bi-tools"></i>
+                                <p>Servis HP</p>
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a href="{{ route('servis.index') }}" class="nav-link">
+                                <i class="nav-icon bi bi-tools"></i>
+                                <p>Servis HP</p>
                             </a>
                         </li>
                     </ul>
@@ -109,16 +125,19 @@
                                     <div class="card-body">
                                         <div class="mb-3">
                                             <label for="kode_pesanan" class="form-label">Kode Pesanan</label>
-                                            <input type="text" class="form-control" id="kode_pesanan" name="kode_pesanan"
-                                                placeholder="Contoh: TRX-001" required>
+                                            <input type="text" class="form-control" id="kode_pesanan"
+                                                name="kode_pesanan" placeholder="Contoh: TRX-001" required>
                                         </div>
 
                                         <div class="mb-3">
                                             <label for="pelanggan_id" class="form-label">Pelanggan</label>
-                                            <select name="pelanggan_id" id="pelanggan_id" class="form-select" required>
+                                            <select name="pelanggan_id" id="pelanggan_id" class="form-select"
+                                                required>
                                                 <option value="">-- Pilih Pelanggan --</option>
-                                                @foreach($pelanggan as $p)
-                                                    <option value="{{ $p->id }}">{{ $p->nama }}</option>
+                                                @foreach ($pelanggan as $p)
+                                                    <option value="{{ $p->id }}">
+                                                        {{ $p->user->name ?? ($p->nama ?? 'Pelanggan #' . $p->id) }}
+                                                        ({{ $p->nomor_hp ?? '-' }})</option>
                                                 @endforeach
                                             </select>
                                         </div>
@@ -127,8 +146,9 @@
                                             <label for="produk_id" class="form-label">Produk Dipesan</label>
                                             <select name="produk_id" id="produk_id" class="form-select" required>
                                                 <option value="">-- Pilih Produk --</option>
-                                                @foreach($produk as $pr)
-                                                    <option value="{{ $pr->id }}">{{ $pr->nama_produk }} (Rp {{ number_format($pr->harga, 0, ',', '.') }})</option>
+                                                @foreach ($produk as $pr)
+                                                    <option value="{{ $pr->id }}">{{ $pr->nama_produk }} (Rp
+                                                        {{ number_format($pr->harga, 0, ',', '.') }})</option>
                                                 @endforeach
                                             </select>
                                         </div>
@@ -141,11 +161,20 @@
 
                                         <div class="mb-3">
                                             <label for="total_harga" class="form-label">Total Harga (Rp)</label>
-                                            <input type="number" class="form-control" id="total_harga" name="total_harga"
-                                                placeholder="Masukkan total harga" required>
+                                            <input type="number" class="form-control" id="total_harga"
+                                                name="total_harga" placeholder="Masukkan total harga" required>
                                         </div>
 
-                                        
+                                        <!-- Tambahkan field status_pesanan agar lolos validasi store() -->
+                                        <div class="mb-3">
+                                            <label for="status_pesanan" class="form-label">Status Pesanan</label>
+                                            <select name="status_pesanan" id="status_pesanan" class="form-select"
+                                                required>
+                                                <option value="Pending">Pending</option>
+                                                <option value="Diproses">Diproses</option>
+                                                <option value="Selesai">Selesai</option>
+                                            </select>
+                                        </div>
                                     </div>
                                     <div class="card-footer">
                                         <button type="submit" class="btn btn-primary">Simpan Pesanan</button>

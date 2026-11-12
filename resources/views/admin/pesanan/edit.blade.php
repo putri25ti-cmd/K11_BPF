@@ -62,15 +62,25 @@
                             </a>
                         </li>
                         <li class="nav-item">
-                            <a href="{{ route('produk.index') }}" class="nav-link"><i class="nav-icon bi bi-box-seam"></i>
+                            <a href="{{ route('produk.index') }}" class="nav-link"><i
+                                    class="nav-icon bi bi-box-seam"></i>
                                 <p>Produk</p>
                             </a>
                         </li>
                         <li class="nav-item">
-                            <a href="{{ route('pesanan.index') }}" class="nav-link active"><i class="nav-icon bi bi-cart-check"></i>
+                            <a href="{{ route('pesanan.index') }}" class="nav-link active"><i
+                                    class="nav-icon bi bi-cart-check"></i>
                                 <p>Pesanan</p>
                             </a>
                         </li>
+
+                        <li class="nav-item">
+                            <a href="{{ route('servis.index') }}" class="nav-link">
+                                <i class="nav-icon bi bi-tools"></i>
+                                <p>Servis HP</p>
+                            </a>
+                        </li>
+                        
                     </ul>
                 </nav>
             </div>
@@ -110,16 +120,20 @@
                                     <div class="card-body">
                                         <div class="mb-3">
                                             <label for="kode_pesanan" class="form-label">Kode Pesanan</label>
-                                            <input type="text" class="form-control" id="kode_pesanan" name="kode_pesanan"
-                                                value="{{ $pesanan->kode_pesanan }}" required>
+                                            <input type="text" class="form-control" id="kode_pesanan"
+                                                name="kode_pesanan" value="{{ $pesanan->kode_pesanan }}" required>
                                         </div>
 
                                         <div class="mb-3">
                                             <label for="pelanggan_id" class="form-label">Pelanggan</label>
-                                            <select name="pelanggan_id" id="pelanggan_id" class="form-select" required>
-                                                @foreach($pelanggan as $p)
-                                                    <option value="{{ $p->id }}" {{ $pesanan->pelanggan_id == $p->id ? 'selected' : '' }}>
-                                                        {{ $p->name }}
+                                            <select name="pelanggan_id" id="pelanggan_id" class="form-select"
+                                                required>
+                                                <option value="">-- Pilih Pelanggan --</option>
+                                                @foreach ($pelanggan as $p)
+                                                    <option value="{{ $p->id }}"
+                                                        {{ $pesanan->pelanggan_id == $p->id ? 'selected' : '' }}>
+                                                        {{ $p->user->name ?? ($p->nama ?? 'Pelanggan #' . $p->id) }}
+                                                        ({{ $p->nomor_hp ?? '-' }})
                                                     </option>
                                                 @endforeach
                                             </select>
@@ -128,8 +142,9 @@
                                         <div class="mb-3">
                                             <label for="produk_id" class="form-label">Produk Dipesan</label>
                                             <select name="produk_id" id="produk_id" class="form-select" required>
-                                                @foreach($produk as $pr)
-                                                    <option value="{{ $pr->id }}" {{ $pesanan->produk_id == $pr->id ? 'selected' : '' }}>
+                                                @foreach ($produk as $pr)
+                                                    <option value="{{ $pr->id }}"
+                                                        {{ $pesanan->produk_id == $pr->id ? 'selected' : '' }}>
                                                         {{ $pr->nama_produk }}
                                                     </option>
                                                 @endforeach
@@ -144,11 +159,11 @@
 
                                         <div class="mb-3">
                                             <label for="total_harga" class="form-label">Total Harga (Rp)</label>
-                                            <input type="number" class="form-control" id="total_harga" name="total_harga"
-                                                value="{{ $pesanan->total_harga }}" required>
+                                            <input type="number" class="form-control" id="total_harga"
+                                                name="total_harga" value="{{ $pesanan->total_harga }}" required>
                                         </div>
 
-                                
+
                                     </div>
                                     <div class="card-footer">
                                         <button type="submit" class="btn btn-primary">Perbarui Pesanan</button>

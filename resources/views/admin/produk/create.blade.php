@@ -73,6 +73,13 @@
                                 <p>Pesanan</p>
                             </a>
                         </li>
+
+                        <li class="nav-item">
+                            <a href="{{ route('servis.index') }}" class="nav-link">
+                                <i class="nav-icon bi bi-tools"></i>
+                                <p>Servis HP</p>
+                            </a>
+                        </li>
                         
                     </ul>
                 </nav>

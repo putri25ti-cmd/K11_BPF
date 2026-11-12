@@ -75,6 +75,14 @@
                                 <p>Pesanan</p>
                             </a>
                         </li>
+
+                        <li class="nav-item">
+                            <a href="{{ route('servis.index') }}" class="nav-link">
+                                <i class="nav-icon bi bi-tools"></i>
+                                <p>Servis HP</p>
+                            </a>
+                        </li>
+
                     </ul>
                 </nav>
             </div>
@@ -118,15 +126,13 @@
                                                 value="{{ old('name') }}" placeholder="Masukkan nama pelanggan" required>
                                         </div>
 
-<<<<<<< HEAD
-=======
                                         <!-- Nomor WhatsApp / Telepon (Masuk ke tabel pelanggan) -->
                                         <div class="mb-3">
                                             <label for="nomor_hp" class="form-label">Nomor WhatsApp / Telepon</label>
                                             <input type="text" class="form-control" id="nomor_hp" name="nomor_hp"
                                                 value="{{ old('nomor_hp') }}" placeholder="Contoh: 081234567890" required>
                                         </div>
->>>>>>> c340a03c4c7e235f4258c35f508309361a9ed764
+
 
                                         <!-- Alamat Email (Masuk ke tabel users) -->
                                         <div class="mb-3">

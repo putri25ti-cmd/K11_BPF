@@ -109,7 +109,7 @@
                             </a>
                         </li>
 
-                         <li class="nav-item">
+                        <li class="nav-item">
                             <a href="{{ route('pesanan.index') }}" class="nav-link">
                                 <i class="nav-icon bi bi-cart-check"></i>
                                 <p>Pesanan</p>
@@ -170,7 +170,8 @@
                                         </div>
                                         <div class="col-12 col-md-8">
                                             <div class="d-flex flex-wrap justify-content-md-end gap-2">
-                                                <a href="{{ route('servis.create') }}" class="btn btn-sm btn-primary">
+                                                <a href="{{ route('servis.create') }}"
+                                                    class="btn btn-sm btn-primary">
                                                     <i class="bi bi-plus-circle-fill me-1" aria-hidden="true"></i>
                                                     Tambah Servis Masuk
                                                 </a>
@@ -197,26 +198,57 @@
                                                 @forelse ($data_servis as $servis)
                                                     <tr>
                                                         <td>{{ $loop->iteration }}</td>
-                                                        <td><strong>{{ $servis->nomor_tiket ?? 'SRV-' . $servis->id }}</strong></td>
-                                                        <td>{{ $servis->pelanggan->nama ?? '-' }}</td>
-                                                        <td>{{ $servis->keluhan }}</td>
-                                                        <td>
-                                                            <span class="badge text-bg-info">{{ $servis->status ?? 'Proses' }}</span>
+                                                        <td><strong>{{ $servis->nomor_tiket ?? 'SRV-' . $servis->id }}</strong>
                                                         </td>
-                                                        <td>Rp {{ number_format($servis->total_biaya ?? 0, 0, ',', '.') }}</td>
+
+                                                        <!-- Nama Pelanggan (Mendukung relasi user atau kolom nama) -->
+                                                        <td>{{ $servis->pelanggan->user->name ?? ($servis->pelanggan->nama ?? '-') }}
+                                                        </td>
+
+                                                        <!-- Keluhan Kerusakan (Sesuaikan dengan nama kolom database: keluhan_kerusakan) -->
+                                                        <td>{{ $servis->keluhan_kerusakan ?? '-' }}</td>
+
+                                                        <!-- Status Servis (Sesuaikan dengan nama kolom database: status_servis) -->
+                                                        <!-- Status Servis dengan Warna Dinamis -->
+                                                        <td>
+                                                            @php
+                                                                $status = $servis->status_servis ?? 'Proses';
+                                                                $badgeColor = 'text-bg-secondary'; // Default abu-abu
+
+                                                                if ($status == 'Menunggu Konfirmasi') {
+                                                                    $badgeColor = 'text-bg-warning text-dark'; // Kuning
+                                                                } elseif ($status == 'Proses Pengecekan') {
+                                                                    $badgeColor = 'text-bg-info'; // Biru muda
+                                                                } elseif ($status == 'Dalam Perbaikan') {
+                                                                    $badgeColor = 'text-bg-primary'; // Biru tua / Ungu
+                                                                } elseif ($status == 'Selesai') {
+                                                                    $badgeColor = 'text-bg-success'; // Hijau
+                                                                } elseif ($status == 'Diambil') {
+                                                                    $badgeColor = 'text-bg-dark'; // Hitam / Gelap
+                                                                }
+                                                            @endphp
+
+                                                            <span
+                                                                class="badge {{ $badgeColor }}">{{ $status }}</span>
+                                                        </td>
+
+                                                        <td>Rp
+                                                            {{ number_format($servis->total_biaya ?? 0, 0, ',', '.') }}
+                                                        </td>
                                                         <td class="text-end">
                                                             <a href="{{ route('servis.edit', $servis->id) }}"
-                                                                class="btn btn-outline-secondary btn-sm" title="Edit">
+                                                                class="btn btn-outline-secondary btn-sm"
+                                                                title="Edit">
                                                                 <i class="bi bi-pencil"></i>
                                                             </a>
-                                                            <form
-                                                                action="{{ route('servis.destroy', $servis->id) }}"
+                                                            <form action="{{ route('servis.destroy', $servis->id) }}"
                                                                 method="POST" class="d-inline"
                                                                 onsubmit="return confirm('Apakah kamu yakin ingin menghapus data servis ini?')">
                                                                 @csrf
                                                                 @method('DELETE')
                                                                 <button type="submit"
-                                                                    class="btn btn-outline-danger btn-sm" title="Hapus">
+                                                                    class="btn btn-outline-danger btn-sm"
+                                                                    title="Hapus">
                                                                     <i class="bi bi-trash"></i>
                                                                 </button>
                                                             </form>
