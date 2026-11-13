@@ -39,48 +39,56 @@
             </div>
         </nav>
 
-        <aside class="app-sidebar bg-body-secondary shadow" data-bs-theme="dark">
-            <div class="sidebar-brand">
-                <a href="{{ route('produk.index') }}" class="brand-link">
-                    <img src="{{ asset('assets-admin/img/AdminLTELogo.png') }}" alt="AdminLTE Logo"
-                        class="brand-image opacity-75 shadow" />
-                    <span class="brand-text fw-light">AdminLTE 4</span>
+        <!-- Sidebar Hijau Toska Penuh (Sesuai Referensi Servis Index) -->
+        <aside class="app-sidebar shadow" style="background-color: #14B8A6 !important;" data-bs-theme="dark">
+            <div class="sidebar-brand px-3 py-3" style="border-bottom: 2px solid rgba(255, 255, 255, 0.25);">
+                <a href="{{ route('servis.index') }}" class="d-flex align-items-center gap-2 text-decoration-none">
+                    <div class="d-flex align-items-center justify-content-center text-white flex-shrink-0"
+                        style="width: 36px; height: 36px;">
+                        <i class="bi bi-phone" style="font-size: 22px;"></i>
+                    </div>
+                    <span class="fw-bold text-white" style="font-size: 1.1rem;">
+                        AsiaPhone
+                    </span>
                 </a>
             </div>
+
             <div class="sidebar-wrapper">
                 <nav class="mt-2" aria-label="Main navigation">
-                    <ul class="nav sidebar-menu flex-column" data-lte-toggle="treeview" role="menu"
-                        data-accordion="false">
+                    <ul class="nav sidebar-menu flex-column" data-lte-toggle="treeview" data-accordion="false"
+                        id="navigation">
                         <li class="nav-item">
-                            <a href="#" class="nav-link"><i class="nav-icon bi bi-speedometer"></i>
+                            <a href="#" class="nav-link text-white">
+                                <i class="nav-icon bi bi-speedometer"></i>
                                 <p>Dasbor</p>
                             </a>
                         </li>
                         <li class="nav-item">
-                            <a href="/pelanggan" class="nav-link"><i class="nav-icon bi bi-people"></i>
+                            <a href="/pelanggan" class="nav-link text-white">
+                                <i class="nav-icon bi bi-people"></i>
                                 <p>Pelanggan</p>
                             </a>
                         </li>
                         <li class="nav-item">
-                            <a href="{{ route('produk.index') }}" class="nav-link"><i class="nav-icon bi bi-box-seam"></i>
+                            <a href="{{ route('produk.index') }}" class="nav-link text-white">
+                                <i class="nav-icon bi bi-box-seam"></i>
                                 <p>Produk</p>
                             </a>
                         </li>
-
+                        <!-- Menu Aktif Pesanan -->
                         <li class="nav-item">
-                            <a href="{{ route('pesanan.index') }}" class="nav-link active"><i class="nav-icon bi bi-cart-check"></i>
+                            <a href="{{ route('pesanan.index') }}" class="nav-link active shadow-sm"
+                                style="background-color: #0f766e !important; color: white !important;">
+                                <i class="nav-icon bi bi-cart-check"></i>
                                 <p>Pesanan</p>
                             </a>
                         </li>
-
-                         <li class="nav-item">
-                            <a href="{{ route('servis.index') }}" class="nav-link">
+                        <li class="nav-item">
+                            <a href="{{ route('servis.index') }}" class="nav-link text-white">
                                 <i class="nav-icon bi bi-tools"></i>
                                 <p>Servis HP</p>
                             </a>
                         </li>
-
-                        
                     </ul>
                 </nav>
             </div>
@@ -117,15 +125,15 @@
                 <div class="container-fluid">
                     <div class="row">
                         <div class="col-12">
-                            <div class="card mb-4">
+                            <div class="card mb-4" style="border-top: 3px solid #14B8A6;">
                                 <div class="card-header">
                                     <div class="row align-items-center">
                                         <div class="col">
                                             <h3 class="card-title">Daftar Pesanan Masuk</h3>
                                         </div>
                                         <div class="col text-end">
-                                            <a href="{{ route('pesanan.create') }}" class="btn btn-primary btn-sm">
-                                                <i class="bi bi-plus-circle"></i> Tambah Pesanan
+                                            <a href="{{ route('pesanan.create') }}" class="btn btn-sm text-white shadow-sm" style="background-color: #14B8A6; border-color: #14B8A6;">
+                                                <i class="bi bi-plus-circle me-1"></i> Tambah Pesanan
                                             </a>
                                         </div>
                                     </div>
