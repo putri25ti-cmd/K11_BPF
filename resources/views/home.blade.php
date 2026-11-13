@@ -345,7 +345,7 @@
             </div>
 
             <!-- Value Props Cards -->
-            <div class="mt-14 pt-10 border-t border-slate-200/80 grid grid-cols-1 sm:grid-cols-3 gap-6">
+            <div class="mt-8 grid grid-cols-1 sm:grid-cols-3 gap-6">
                 <!-- Card 1 -->
                 <div class="bg-white p-6 rounded-2xl border border-slate-200/90 shadow-sm hover:shadow-md hover:-translate-y-1 transition-all duration-200 flex items-start gap-4">
                     <div class="w-11 h-11 rounded-xl bg-teal-50 text-primary flex items-center justify-center flex-shrink-0">

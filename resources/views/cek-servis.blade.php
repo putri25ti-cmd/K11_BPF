@@ -160,7 +160,7 @@
                 </div>
             </section>
 
-            <!-- BAGIAN 2: RIWAYAT PENGAJUAN SERVIS (TABEL DIBUAT LEBIH MENONJOL) -->
+            <!-- BAGIAN 2: RIWAYAT PENGAJUAN SERVIS (TABEL MENONJOL) -->
             <section>
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
                     <div>
@@ -169,7 +169,7 @@
                     </div>
                 </div>
 
-                <!-- Wrapper Tabel Menonjol: Shadow Besar, Border Tegas, dan Ring -->
+                <!-- Wrapper Tabel Menonjol -->
                 <div class="bg-white rounded-2xl shadow-xl shadow-slate-300/60 border-2 border-slate-200 ring-1 ring-teal-500/15 overflow-hidden">
                     <div class="overflow-x-auto">
                         <table class="w-full text-left border-collapse">
@@ -264,112 +264,81 @@
         </div>
     </div>
 
-    <!-- ================= FOOTER BERWARNA & TERSTRUKTUR ================= -->
-    <footer class="bg-gradient-to-br from-slate-900 via-slate-800 to-teal-950 text-slate-300 border-t-4 border-primary mt-16">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <!-- ================= FOOTER MINIMALIS & RINGKAS ================= -->
+    <footer class="bg-gradient-to-r from-slate-900 via-slate-800 to-teal-950 text-slate-300 border-t-4 border-primary mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
             
-            <!-- Grid 4 Kolom Informasi -->
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 pb-10 border-b border-slate-700/70">
+            <!-- Grid 3 Kolom Padat -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 pb-5 border-b border-slate-700/70 text-xs">
                 
-                <!-- Kolom 1: Profil Toko -->
+                <!-- Kolom 1: Brand & Alamat Singkat -->
                 <div>
-                    <div class="flex items-center gap-2 mb-4">
-                        <div class="bg-primary/20 p-2 rounded-lg border border-primary/30">
-                            <i class="ph-fill ph-device-mobile text-primary text-2xl"></i>
-                        </div>
-                        <span class="font-bold text-xl text-white tracking-tight">Asia Phone</span>
+                    <div class="flex items-center gap-2 mb-2">
+                        <i class="ph-fill ph-device-mobile text-primary text-xl"></i>
+                        <span class="font-bold text-base text-white tracking-tight">Asia Phone</span>
                     </div>
-                    <p class="text-sm text-slate-400 leading-relaxed mb-4">
-                        Pusat penjualan aksesori, sparepart original, dan layanan servis smartphone bergaransi dengan sistem pelacakan real-time.
+                    <p class="text-slate-400 leading-relaxed mb-2.5">
+                        Pusat aksesori, sparepart original & servis HP bergaransi real-time.
                     </p>
-                    <div class="flex gap-3">
-                        <a href="#" class="w-9 h-9 rounded-lg bg-slate-800 hover:bg-primary text-white flex items-center justify-center transition-colors border border-slate-700">
-                            <i class="ph-fill ph-whatsapp-logo text-lg"></i>
-                        </a>
-                        <a href="#" class="w-9 h-9 rounded-lg bg-slate-800 hover:bg-primary text-white flex items-center justify-center transition-colors border border-slate-700">
-                            <i class="ph-fill ph-instagram-logo text-lg"></i>
-                        </a>
-                    </div>
+                    <p class="text-slate-400 flex items-center gap-1.5">
+                        <i class="ph-fill ph-map-pin text-primary text-sm"></i> Jl. Utama Asia Phone No. 12 &bull; <span class="text-slate-300">+62 812-3456-7890</span>
+                    </p>
                 </div>
 
-                <!-- Kolom 2: Menu Navigasi -->
+                <!-- Kolom 2: Tabel Jam Operasional Mini -->
                 <div>
-                    <h4 class="text-white font-semibold text-sm uppercase tracking-wider mb-4 border-l-4 border-primary pl-2.5">
-                        Navigasi Cepat
-                    </h4>
-                    <ul class="space-y-2.5 text-sm">
-                        <li>
-                            <a href="{{ route('home') }}" class="text-slate-400 hover:text-primary transition-colors flex items-center gap-2">
-                                <i class="ph ph-caret-right text-primary"></i> Beranda Utama
-                            </a>
-                        </li>
-                        <li>
-                            <a href="{{ route('katalog') }}" class="text-slate-400 hover:text-primary transition-colors flex items-center gap-2">
-                                <i class="ph ph-caret-right text-primary"></i> Katalog Produk
-                            </a>
-                        </li>
-                        <li>
-                            <a href="{{ route('cek-servis') }}" class="text-slate-400 hover:text-primary transition-colors flex items-center gap-2">
-                                <i class="ph ph-caret-right text-primary"></i> Cek & Ajukan Servis
-                            </a>
-                        </li>
-                    </ul>
-                </div>
-
-                <!-- Kolom 3: Jam Operasional -->
-                <div>
-                    <h4 class="text-white font-semibold text-sm uppercase tracking-wider mb-4 border-l-4 border-accent pl-2.5">
+                    <h4 class="text-white font-semibold uppercase tracking-wider mb-2 border-l-2 border-accent pl-2">
                         Jam Operasional
                     </h4>
-                    <table class="w-full text-sm text-left border-collapse">
-                        <tbody class="divide-y divide-slate-700/70">
+                    <table class="w-full text-left border-collapse">
+                        <tbody class="divide-y divide-slate-800">
                             <tr>
-                                <td class="py-2 text-slate-400">Senin - Jumat</td>
-                                <td class="py-2 text-right font-semibold text-white">09.00 - 21.00</td>
+                                <td class="py-1 text-slate-400">Senin - Jumat</td>
+                                <td class="py-1 text-right font-medium text-white">09.00 - 21.00</td>
                             </tr>
                             <tr>
-                                <td class="py-2 text-slate-400">Sabtu</td>
-                                <td class="py-2 text-right font-semibold text-white">09.00 - 22.00</td>
+                                <td class="py-1 text-slate-400">Sabtu</td>
+                                <td class="py-1 text-right font-medium text-white">09.00 - 22.00</td>
                             </tr>
                             <tr>
-                                <td class="py-2 text-slate-400">Minggu</td>
-                                <td class="py-2 text-right font-semibold text-accent">10.00 - 18.00</td>
+                                <td class="py-1 text-slate-400">Minggu</td>
+                                <td class="py-1 text-right font-medium text-accent">10.00 - 18.00</td>
                             </tr>
                         </tbody>
                     </table>
                 </div>
 
-                <!-- Kolom 4: Kontak & Lokasi -->
-                <div>
-                    <h4 class="text-white font-semibold text-sm uppercase tracking-wider mb-4 border-l-4 border-primary pl-2.5">
-                        Kontak & Alamat
-                    </h4>
-                    <table class="w-full text-sm text-left">
-                        <tbody>
-                            <tr>
-                                <td class="py-1.5 pr-2 align-top text-primary"><i class="ph-fill ph-map-pin text-lg"></i></td>
-                                <td class="py-1.5 text-slate-400">Jl. Utama Asia Phone No. 12, Pusat Kota</td>
-                            </tr>
-                            <tr>
-                                <td class="py-1.5 pr-2 align-top text-primary"><i class="ph-fill ph-phone-call text-lg"></i></td>
-                                <td class="py-1.5 text-slate-400">+62 812-3456-7890</td>
-                            </tr>
-                            <tr>
-                                <td class="py-1.5 pr-2 align-top text-primary"><i class="ph-fill ph-envelope-simple text-lg"></i></td>
-                                <td class="py-1.5 text-slate-400">cs@asiaphone.id</td>
-                            </tr>
-                        </tbody>
-                    </table>
+                <!-- Kolom 3: Navigasi & Sosial Media -->
+                <div class="md:text-right flex flex-col justify-between">
+                    <div>
+                        <h4 class="text-white font-semibold uppercase tracking-wider mb-2 md:border-r-2 md:border-primary md:pr-2 border-l-2 md:border-l-0 border-primary pl-2 md:pl-0">
+                            Menu Cepat
+                        </h4>
+                        <div class="flex flex-wrap md:justify-end gap-4 text-slate-400 font-medium">
+                            <a href="{{ route('home') }}" class="hover:text-primary transition-colors">Beranda</a>
+                            <a href="{{ route('katalog') }}" class="hover:text-primary transition-colors">Katalog</a>
+                            <a href="{{ route('cek-servis') }}" class="hover:text-primary transition-colors">Cek Servis</a>
+                        </div>
+                    </div>
+
+                    <div class="flex md:justify-end items-center gap-2 mt-3">
+                        <a href="#" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-primary text-white transition-colors inline-flex items-center gap-1 border border-slate-700">
+                            <i class="ph-fill ph-whatsapp-logo text-sm"></i> WhatsApp
+                        </a>
+                        <a href="#" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-primary text-white transition-colors inline-flex items-center gap-1 border border-slate-700">
+                            <i class="ph-fill ph-instagram-logo text-sm"></i> Instagram
+                        </a>
+                    </div>
                 </div>
 
             </div>
 
-            <!-- Baris Bawah Copyright -->
-            <div class="pt-6 flex flex-col sm:flex-row justify-between items-center gap-4 text-xs text-slate-400">
-                <p>&copy; 2026 <span class="text-white font-semibold">Asia Phone</span>. BPF Project. Hak Cipta Dilindungi.</p>
-                <div class="flex gap-5">
+            <!-- Baris Copyright Tipis -->
+            <div class="pt-4 flex flex-col sm:flex-row justify-between items-center gap-2 text-[11px] text-slate-400">
+                <p>&copy; 2026 <span class="text-white font-semibold">Asia Phone</span>. BPF Project.</p>
+                <div class="flex gap-4">
                     <a href="#" class="hover:text-primary transition-colors">Syarat & Ketentuan</a>
-                    <a href="#" class="hover:text-primary transition-colors">Kebijakan Privasi</a>
+                    <a href="#" class="hover:text-primary transition-colors">Privasi</a>
                 </div>
             </div>
 
