@@ -50,17 +50,28 @@
             -ms-overflow-style: none;
             scrollbar-width: none;
         }
+        /* Menjaga proporsi isi website tetap konsisten dan TIDAK mengecil di layar besar */
+        @media (min-width: 1440px) {
+            html {
+                font-size: 17px;
+            }
+        }
+        @media (min-width: 1920px) {
+            html {
+                font-size: 18.5px;
+            }
+        }
     </style>
 </head>
 <body class="font-sans text-slate-800 antialiased selection:bg-primary selection:text-white flex flex-col min-h-screen">
 
-    <!-- ================= CLEAN STICKY NAVBAR (DARI HOME) ================= -->
+    <!-- ================= CLEAN STICKY NAVBAR ================= -->
     <nav class="bg-white/90 backdrop-blur-md border-b border-slate-200/80 sticky top-0 z-50">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex justify-between items-center h-16">
                 <!-- Logo -->
-                <a href="{{ route('home') }}" class="flex items-center gap-2.5">
-                    <div class="w-9 h-9 rounded-xl bg-primary flex items-center justify-center text-white shadow-sm">
+                <a href="{{ route('home') }}" class="flex items-center gap-2.5 whitespace-nowrap">
+                    <div class="w-9 h-9 rounded-xl bg-primary flex items-center justify-center text-white shadow-sm flex-shrink-0">
                         <i class="ph-fill ph-device-mobile text-xl"></i>
                     </div>
                     <span class="font-display font-bold text-xl text-slate-800 tracking-tight">Asia<span class="text-primary">Phone</span></span>
@@ -68,9 +79,9 @@
                 
                 <!-- Desktop Menu -->
                 <div class="hidden md:flex items-center space-x-8">
-                    <a href="{{ route('home') }}" class="text-primary font-semibold text-sm">Beranda</a>
-                    <a href="{{ route('katalog') }}" class="text-slate-500 hover:text-slate-900 font-medium text-sm transition-colors">Katalog</a>
-                    <a href="{{ route('cek-servis') }}" class="text-slate-500 hover:text-slate-900 font-medium text-sm transition-colors">Cek Servis</a>
+                    <a href="{{ route('home') }}" class="text-primary font-semibold text-sm whitespace-nowrap">Beranda</a>
+                    <a href="{{ route('katalog') }}" class="text-slate-500 hover:text-slate-900 font-medium text-sm transition-colors whitespace-nowrap">Katalog</a>
+                    <a href="{{ route('cek-servis') }}" class="text-slate-500 hover:text-slate-900 font-medium text-sm transition-colors whitespace-nowrap">Cek Servis</a>
                 </div>
 
                 <!-- Action Buttons -->
@@ -79,7 +90,7 @@
                         <i class="ph ph-shopping-bag text-xl"></i>
                         <span id="cart-dot" class="hidden absolute top-1.5 right-1.5 w-2 h-2 bg-primary rounded-full"></span>
                     </a>
-                    <a href="#" class="bg-slate-900 hover:bg-primary text-white px-4 py-2 rounded-xl font-semibold text-sm transition-colors flex items-center gap-2">
+                    <a href="#" class="bg-slate-900 hover:bg-primary text-white px-4 py-2 rounded-xl font-semibold text-sm transition-colors flex items-center gap-2 whitespace-nowrap">
                         <i class="ph ph-sign-in text-base"></i>
                         Login / Daftar
                     </a>
@@ -109,7 +120,7 @@
 
     <!-- ================= MINIMALIST SPLIT HERO SECTION ================= -->
     <section id="servis" class="bg-gradient-to-b from-white to-background pt-12 pb-16 lg:pt-16 lg:pb-20 border-b border-slate-200/80">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
                 
                 <!-- Left: Headline & Tracking Card (7 Cols) -->
@@ -165,7 +176,7 @@
 
                 <!-- Right: Clean Gadget Showcase Card (5 Cols) -->
                 <div class="lg:col-span-5">
-                    <div class="relative max-w-md mx-auto">
+                    <div class="relative max-w-md lg:max-w-none mx-auto">
                         <div class="rounded-3xl overflow-hidden bg-slate-100 border border-slate-200/80 shadow-lg aspect-[4/3]">
                             <img src="https://images.unsplash.com/photo-1592899677977-9c10ca588bbd?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=85" 
                                  alt="Asia Phone Store & Repair" 
@@ -191,7 +202,7 @@
 
     <!-- ================= COMPACT PROMO BANNER ================= -->
     <section class="pt-12">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="rounded-2xl bg-gradient-to-r from-teal-600 to-primary p-6 sm:p-8 text-white flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 shadow-sm">
                 <div class="max-w-xl">
                     <span class="inline-block px-2.5 py-0.5 rounded-md bg-white/20 text-[11px] font-bold uppercase tracking-wider mb-2">
@@ -213,7 +224,7 @@
 
     <!-- ================= CATALOG SECTION ================= -->
     <section id="katalog" class="py-14 flex-grow">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             
             <!-- Section Header -->
             <div class="flex flex-col sm:flex-row sm:justify-between sm:items-end gap-4 mb-6">
@@ -221,7 +232,7 @@
                     <h2 class="font-display text-2xl font-bold text-slate-800">Katalog Aksesori & Sparepart</h2>
                     <p class="text-slate-500 text-sm mt-1">Stok real-time tersinkronisasi dengan gudang fisik kami.</p>
                 </div>
-                <a href="{{ route('katalog') }}" class="hidden sm:inline-flex text-primary font-semibold text-sm hover:text-primaryHover items-center gap-1">
+                <a href="{{ route('katalog') }}" class="hidden sm:inline-flex text-primary font-semibold text-sm hover:text-primaryHover items-center gap-1 whitespace-nowrap">
                     Lihat Semua <i class="ph ph-arrow-right"></i>
                 </a>
             </div>
@@ -249,7 +260,7 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
                 
                 <!-- Card 1 -->
-                <div data-category="casing" class="product-card bg-white rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md transition-all overflow-hidden flex flex-col group">
+                <div data-category="casing" class="product-card bg-white rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md transition-all overflow-hidden flex flex-col group min-w-0">
                     <div class="relative h-48 bg-slate-100 overflow-hidden">
                         <img src="https://images.unsplash.com/photo-1601593346740-925612772716?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80" alt="Casing iPhone 13 Pro" class="object-cover w-full h-full group-hover:scale-105 transition-transform duration-300">
                         <div class="absolute top-3 left-3 bg-white/95 backdrop-blur-sm text-emerald-700 text-xs font-semibold px-2.5 py-1 rounded-full shadow-sm flex items-center gap-1.5">
@@ -259,11 +270,11 @@
                     </div>
                     <div class="p-4 flex flex-col flex-grow">
                         <span class="text-xs text-slate-400 mb-0.5">Casing</span>
-                        <h3 class="font-semibold text-slate-800 text-base mb-2 leading-snug">Casing iPhone 13 Pro Clear</h3>
+                        <h3 class="font-semibold text-slate-800 text-base mb-2 leading-snug line-clamp-1">Casing iPhone 13 Pro Clear</h3>
                         <p class="text-primary font-bold text-lg mb-4">Rp 45.000</p>
                         
                         <div class="mt-auto">
-                            <button onclick="bookProduct('Casing iPhone 13 Pro Clear')" class="w-full bg-primary hover:bg-primaryHover text-white py-2.5 rounded-xl font-semibold text-sm transition-colors flex justify-center items-center gap-2">
+                            <button onclick="bookProduct('Casing iPhone 13 Pro Clear')" class="w-full bg-primary hover:bg-primaryHover text-white py-2.5 rounded-xl font-semibold text-sm transition-colors flex justify-center items-center gap-2 whitespace-nowrap">
                                 <i class="ph-bold ph-shopping-cart"></i> Booking (1x24 Jam)
                             </button>
                         </div>
@@ -271,7 +282,7 @@
                 </div>
 
                 <!-- Card 2 -->
-                <div data-category="charger" class="product-card bg-white rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md transition-all overflow-hidden flex flex-col group">
+                <div data-category="charger" class="product-card bg-white rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md transition-all overflow-hidden flex flex-col group min-w-0">
                     <div class="relative h-48 bg-slate-100 overflow-hidden">
                         <img src="https://images.unsplash.com/photo-1583863788434-e58a36330cf0?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80" alt="Charger 20W Type-C" class="object-cover w-full h-full group-hover:scale-105 transition-transform duration-300">
                         <div class="absolute top-3 left-3 bg-amber-500 text-white text-xs font-semibold px-2.5 py-1 rounded-full shadow-sm">
@@ -280,11 +291,11 @@
                     </div>
                     <div class="p-4 flex flex-col flex-grow">
                         <span class="text-xs text-slate-400 mb-0.5">Charger</span>
-                        <h3 class="font-semibold text-slate-800 text-base mb-2 leading-snug">Adaptor Charger 20W Type-C</h3>
+                        <h3 class="font-semibold text-slate-800 text-base mb-2 leading-snug line-clamp-1">Adaptor Charger 20W Type-C</h3>
                         <p class="text-primary font-bold text-lg mb-4">Rp 120.000</p>
                         
                         <div class="mt-auto">
-                            <button onclick="bookProduct('Adaptor Charger 20W Type-C')" class="w-full bg-primary hover:bg-primaryHover text-white py-2.5 rounded-xl font-semibold text-sm transition-colors flex justify-center items-center gap-2">
+                            <button onclick="bookProduct('Adaptor Charger 20W Type-C')" class="w-full bg-primary hover:bg-primaryHover text-white py-2.5 rounded-xl font-semibold text-sm transition-colors flex justify-center items-center gap-2 whitespace-nowrap">
                                 <i class="ph-bold ph-shopping-cart"></i> Booking (1x24 Jam)
                             </button>
                         </div>
@@ -292,7 +303,7 @@
                 </div>
 
                 <!-- Card 3 -->
-                <div data-category="screen" class="product-card bg-white rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md transition-all overflow-hidden flex flex-col group">
+                <div data-category="screen" class="product-card bg-white rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md transition-all overflow-hidden flex flex-col group min-w-0">
                     <div class="relative h-48 bg-slate-100 overflow-hidden">
                         <img src="https://images.unsplash.com/photo-1629131726692-1accd0c53ce0?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80" alt="Tempered Glass S23" class="object-cover w-full h-full group-hover:scale-105 transition-transform duration-300">
                         <div class="absolute top-3 left-3 bg-white/95 backdrop-blur-sm text-emerald-700 text-xs font-semibold px-2.5 py-1 rounded-full shadow-sm flex items-center gap-1.5">
@@ -302,11 +313,11 @@
                     </div>
                     <div class="p-4 flex flex-col flex-grow">
                         <span class="text-xs text-slate-400 mb-0.5">Tempered Glass</span>
-                        <h3 class="font-semibold text-slate-800 text-base mb-2 leading-snug">Tempered Glass Samsung S23</h3>
+                        <h3 class="font-semibold text-slate-800 text-base mb-2 leading-snug line-clamp-1">Tempered Glass Samsung S23</h3>
                         <p class="text-primary font-bold text-lg mb-4">Rp 35.000</p>
                         
                         <div class="mt-auto">
-                            <button onclick="bookProduct('Tempered Glass Samsung S23')" class="w-full bg-primary hover:bg-primaryHover text-white py-2.5 rounded-xl font-semibold text-sm transition-colors flex justify-center items-center gap-2">
+                            <button onclick="bookProduct('Tempered Glass Samsung S23')" class="w-full bg-primary hover:bg-primaryHover text-white py-2.5 rounded-xl font-semibold text-sm transition-colors flex justify-center items-center gap-2 whitespace-nowrap">
                                 <i class="ph-bold ph-shopping-cart"></i> Booking (1x24 Jam)
                             </button>
                         </div>
@@ -314,7 +325,7 @@
                 </div>
 
                 <!-- Card 4 -->
-                <div data-category="cable" class="product-card bg-white rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md transition-all overflow-hidden flex flex-col group">
+                <div data-category="cable" class="product-card bg-white rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md transition-all overflow-hidden flex flex-col group min-w-0">
                     <div class="relative h-48 bg-slate-100 overflow-hidden">
                         <img src="https://images.unsplash.com/photo-1584002672322-25f0ad08892f?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80" alt="Kabel Data Type-C" class="object-cover w-full h-full group-hover:scale-105 transition-transform duration-300">
                         <div class="absolute top-3 left-3 bg-white/95 backdrop-blur-sm text-emerald-700 text-xs font-semibold px-2.5 py-1 rounded-full shadow-sm flex items-center gap-1.5">
@@ -324,11 +335,11 @@
                     </div>
                     <div class="p-4 flex flex-col flex-grow">
                         <span class="text-xs text-slate-400 mb-0.5">Kabel Data</span>
-                        <h3 class="font-semibold text-slate-800 text-base mb-2 leading-snug">Kabel Data Type-C Fast Charging</h3>
+                        <h3 class="font-semibold text-slate-800 text-base mb-2 leading-snug line-clamp-1">Kabel Data Type-C Fast Charging</h3>
                         <p class="text-primary font-bold text-lg mb-4">Rp 25.000</p>
                         
                         <div class="mt-auto">
-                            <button onclick="bookProduct('Kabel Data Type-C Fast Charging')" class="w-full bg-primary hover:bg-primaryHover text-white py-2.5 rounded-xl font-semibold text-sm transition-colors flex justify-center items-center gap-2">
+                            <button onclick="bookProduct('Kabel Data Type-C Fast Charging')" class="w-full bg-primary hover:bg-primaryHover text-white py-2.5 rounded-xl font-semibold text-sm transition-colors flex justify-center items-center gap-2 whitespace-nowrap">
                                 <i class="ph-bold ph-shopping-cart"></i> Booking (1x24 Jam)
                             </button>
                         </div>
@@ -383,7 +394,7 @@
         </div>
     </section>
 
-    <!-- ================= FOOTER MINIMALIS & RINGKAS (DARI CEK-SERVIS AWAL) ================= -->
+    <!-- ================= FOOTER MINIMALIS & RINGKAS ================= -->
     <footer class="bg-gradient-to-r from-slate-900 via-slate-800 to-teal-950 text-slate-300 border-t-4 border-primary mt-12">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
             

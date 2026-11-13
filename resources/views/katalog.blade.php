@@ -29,16 +29,30 @@
         }
     </script>
     <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <style>
+        /* Menjaga proporsi isi website tetap konsisten dan TIDAK mengecil di layar besar */
+        @media (min-width: 1440px) {
+            html {
+                font-size: 17px;
+            }
+        }
+        @media (min-width: 1920px) {
+            html {
+                font-size: 18.5px;
+            }
+        }
+    </style>
 </head>
 <body class="font-sans text-slate-800 bg-[#F8FAFC] antialiased selection:bg-primary selection:text-white flex flex-col min-h-screen">
 
-    <!-- ================= CLEAN STICKY NAVBAR (DARI HOME) ================= -->
+    <!-- ================= CLEAN STICKY NAVBAR ================= -->
     <nav class="bg-white/90 backdrop-blur-md border-b border-slate-200/80 sticky top-0 z-50">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <!-- DISERAGAMKAN: menggunakan max-w-7xl sama seperti header, main, dan footer -->
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex justify-between items-center h-16">
                 <!-- Logo -->
-                <a href="{{ route('home') }}" class="flex items-center gap-2.5">
-                    <div class="w-9 h-9 rounded-xl bg-primary flex items-center justify-center text-white shadow-sm">
+                <a href="{{ route('home') }}" class="flex items-center gap-2.5 whitespace-nowrap">
+                    <div class="w-9 h-9 rounded-xl bg-primary flex items-center justify-center text-white shadow-sm flex-shrink-0">
                         <i class="ph-fill ph-device-mobile text-xl"></i>
                     </div>
                     <span class="font-display font-bold text-xl text-slate-800 tracking-tight">Asia<span class="text-primary">Phone</span></span>
@@ -46,9 +60,9 @@
                 
                 <!-- Desktop Menu (Katalog Aktif) -->
                 <div class="hidden md:flex items-center space-x-8">
-                    <a href="{{ route('home') }}" class="text-slate-500 hover:text-slate-900 font-medium text-sm transition-colors">Beranda</a>
-                    <a href="{{ route('katalog') }}" class="text-primary font-semibold text-sm">Katalog</a>
-                    <a href="{{ route('cek-servis') }}" class="text-slate-500 hover:text-slate-900 font-medium text-sm transition-colors">Cek Servis</a>
+                    <a href="{{ route('home') }}" class="text-slate-500 hover:text-slate-900 font-medium text-sm transition-colors whitespace-nowrap">Beranda</a>
+                    <a href="{{ route('katalog') }}" class="text-primary font-semibold text-sm whitespace-nowrap">Katalog</a>
+                    <a href="{{ route('cek-servis') }}" class="text-slate-500 hover:text-slate-900 font-medium text-sm transition-colors whitespace-nowrap">Cek Servis</a>
                 </div>
 
                 <!-- Action Buttons -->
@@ -56,7 +70,7 @@
                     <a href="#grid-katalog" class="relative p-2 text-slate-500 hover:text-primary transition-colors" title="Booking Saya">
                         <i class="ph ph-shopping-bag text-xl"></i>
                     </a>
-                    <a href="#" class="bg-slate-900 hover:bg-primary text-white px-4 py-2 rounded-xl font-semibold text-sm transition-colors flex items-center gap-2">
+                    <a href="#" class="bg-slate-900 hover:bg-primary text-white px-4 py-2 rounded-xl font-semibold text-sm transition-colors flex items-center gap-2 whitespace-nowrap">
                         <i class="ph ph-sign-in text-base"></i>
                         Login / Daftar
                     </a>
@@ -92,7 +106,7 @@
             </a>
             <div class="flex flex-col md:flex-row md:items-end justify-between gap-6">
                 <div>
-                    <h1 class="text-3xl font-bold text-slate-800">Semua Katalog Aksesori & Sparepart</h1>
+                    <h1 class="text-2xl sm:text-3xl font-bold text-slate-800">Semua Katalog Aksesori & Sparepart</h1>
                     <p class="text-slate-500 mt-1">Menampilkan <span id="jumlah-produk" class="font-semibold text-primary">21</span> produk tersedia di toko kami.</p>
                 </div>
 
@@ -109,11 +123,11 @@
 
             <!-- Filter Kategori -->
             <div class="flex flex-wrap gap-2 mt-6">
-                <button onclick="setKategori('Semua', this)" class="btn-kat px-4 py-1.5 rounded-full text-sm font-semibold bg-primary text-white transition-colors">Semua (21)</button>
-                <button onclick="setKategori('Casing & Pelindung', this)" class="btn-kat px-4 py-1.5 rounded-full text-sm font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors">Casing & Pelindung</button>
-                <button onclick="setKategori('Charger & Kabel', this)" class="btn-kat px-4 py-1.5 rounded-full text-sm font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors">Charger & Kabel</button>
-                <button onclick="setKategori('Sparepart', this)" class="btn-kat px-4 py-1.5 rounded-full text-sm font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors">Sparepart</button>
-                <button onclick="setKategori('Audio & Lainnya', this)" class="btn-kat px-4 py-1.5 rounded-full text-sm font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors">Audio & Lainnya</button>
+                <button onclick="setKategori('Semua', this)" class="btn-kat px-4 py-1.5 rounded-full text-sm font-semibold bg-primary text-white transition-colors whitespace-nowrap">Semua (21)</button>
+                <button onclick="setKategori('Casing & Pelindung', this)" class="btn-kat px-4 py-1.5 rounded-full text-sm font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors whitespace-nowrap">Casing & Pelindung</button>
+                <button onclick="setKategori('Charger & Kabel', this)" class="btn-kat px-4 py-1.5 rounded-full text-sm font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors whitespace-nowrap">Charger & Kabel</button>
+                <button onclick="setKategori('Sparepart', this)" class="btn-kat px-4 py-1.5 rounded-full text-sm font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors whitespace-nowrap">Sparepart</button>
+                <button onclick="setKategori('Audio & Lainnya', this)" class="btn-kat px-4 py-1.5 rounded-full text-sm font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors whitespace-nowrap">Audio & Lainnya</button>
             </div>
         </div>
     </section>
@@ -127,7 +141,7 @@
         </div>
     </main>
 
-    <!-- ================= FOOTER MINIMALIS & RINGKAS (DARI CEK-SERVIS AWAL) ================= -->
+    <!-- ================= FOOTER MINIMALIS & RINGKAS ================= -->
     <footer class="bg-gradient-to-r from-slate-900 via-slate-800 to-teal-950 text-slate-300 border-t-4 border-primary mt-12">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
             
@@ -253,7 +267,7 @@
             grid.innerHTML = items.map(p => {
                 const badgeColor = p.stok <= 4 ? 'bg-warning' : 'bg-success';
                 return `
-                <div class="bg-white rounded-xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow overflow-hidden flex flex-col group">
+                <div class="bg-white rounded-xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow overflow-hidden flex flex-col group min-w-0">
                     <div class="relative h-48 bg-slate-100 flex items-center justify-center overflow-hidden">
                         <img src="${p.img}" alt="${p.nama}" class="object-cover w-full h-full group-hover:scale-105 transition-transform duration-300">
                         <div class="absolute top-2 left-2 ${badgeColor} text-white text-xs font-bold px-2.5 py-1 rounded-full shadow-sm flex items-center gap-1">
@@ -265,11 +279,11 @@
                         </span>
                     </div>
                     <div class="p-4 flex flex-col flex-grow">
-                        <h3 class="font-semibold text-slate-800 text-lg mb-1 leading-tight">${p.nama}</h3>
+                        <h3 class="font-semibold text-slate-800 text-lg mb-1 leading-tight line-clamp-1" title="${p.nama}">${p.nama}</h3>
                         <p class="text-primary font-bold text-xl mb-4">${p.harga}</p>
                         
                         <div class="mt-auto">
-                            <button class="w-full bg-primary hover:bg-primaryHover text-white py-2.5 rounded-lg font-semibold transition-colors flex justify-center items-center gap-2">
+                            <button class="w-full bg-primary hover:bg-primaryHover text-white py-2.5 rounded-lg font-semibold transition-colors flex justify-center items-center gap-2 whitespace-nowrap">
                                 <i class="ph-bold ph-shopping-cart"></i> Booking (1x24 Jam)
                             </button>
                         </div>
@@ -281,9 +295,9 @@
         function setKategori(kat, btn) {
             kategoriAktif = kat;
             document.querySelectorAll('.btn-kat').forEach(b => {
-                b.className = 'btn-kat px-4 py-1.5 rounded-full text-sm font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors';
+                b.className = 'btn-kat px-4 py-1.5 rounded-full text-sm font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors whitespace-nowrap';
             });
-            btn.className = 'btn-kat px-4 py-1.5 rounded-full text-sm font-semibold bg-primary text-white transition-colors';
+            btn.className = 'btn-kat px-4 py-1.5 rounded-full text-sm font-semibold bg-primary text-white transition-colors whitespace-nowrap';
             filterProduk();
         }
 
