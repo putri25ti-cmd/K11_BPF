@@ -125,7 +125,7 @@
                 <div class="container-fluid">
                     <div class="row">
                         <div class="col-12">
-                            <div class="card mb-4">
+                            <div class="card mb-4" style="border-top: 3px solid #14B8A6;">
                                 <div class="card-header">
                                     <div class="row align-items-center">
                                         <div class="col">

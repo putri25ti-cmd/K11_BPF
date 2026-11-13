@@ -122,13 +122,17 @@
         </nav>
         <!--end::Header-->
 
-        <!--begin::Sidebar-->
-        <aside class="app-sidebar bg-body-secondary shadow" data-bs-theme="dark">
-            <div class="sidebar-brand">
-                <a href="#" class="brand-link">
-                    <img src="{{ asset('assets-admin/img/AdminLTELogo.png') }}" alt="AdminLTE Logo"
-                        class="brand-image opacity-75 shadow" />
-                    <span class="brand-text fw-light">AdminLTE 4</span>
+        <!-- Sidebar Hijau Toska Penuh Senada -->
+        <aside class="app-sidebar shadow" style="background-color: #14B8A6 !important;" data-bs-theme="dark">
+            <div class="sidebar-brand px-3 py-3" style="border-bottom: 2px solid rgba(255, 255, 255, 0.25);">
+                <a href="{{ route('servis.index') }}" class="d-flex align-items-center gap-2 text-decoration-none">
+                    <div class="d-flex align-items-center justify-content-center text-white flex-shrink-0"
+                        style="width: 36px; height: 36px;">
+                        <i class="bi bi-phone" style="font-size: 22px;"></i>
+                    </div>
+                    <span class="fw-bold text-white" style="font-size: 1.1rem;">
+                        AsiaPhone
+                    </span>
                 </a>
             </div>
 
@@ -138,37 +142,37 @@
                         id="navigation">
 
                         <li class="nav-item">
-                            <a href="#" class="nav-link">
+                            <a href="#" class="nav-link text-white">
                                 <i class="nav-icon bi bi-speedometer"></i>
-                                <p>
-                                    Dasbor
-                                </p>
+                                <p>Dasbor</p>
                             </a>
                         </li>
 
+                        <!-- Menu Aktif Pelanggan -->
                         <li class="nav-item">
-                            <a href="#" class="nav-link active">
+                            <a href="/pelanggan" class="nav-link active shadow-sm"
+                                style="background-color: #0f766e !important; color: white !important;">
                                 <i class="nav-icon bi bi-people"></i>
                                 <p>Pelanggan</p>
                             </a>
                         </li>
 
                         <li class="nav-item">
-                            <a href="{{ route('produk.index') }}" class="nav-link">
+                            <a href="{{ route('produk.index') }}" class="nav-link text-white">
                                 <i class="nav-icon bi bi-box-seam"></i>
                                 <p>Produk</p>
                             </a>
                         </li>
 
                         <li class="nav-item">
-                            <a href="{{ route('pesanan.index') }}" class="nav-link">
+                            <a href="{{ route('pesanan.index') }}" class="nav-link text-white">
                                 <i class="nav-icon bi bi-cart-check"></i>
                                 <p>Pesanan</p>
                             </a>
                         </li>
 
                         <li class="nav-item">
-                            <a href="{{ route('servis.index') }}" class="nav-link">
+                            <a href="{{ route('servis.index') }}" class="nav-link text-white">
                                 <i class="nav-icon bi bi-tools"></i>
                                 <p>Servis HP</p>
                             </a>
@@ -213,7 +217,7 @@
                 <div class="container-fluid">
                     <div class="row">
                         <div class="col-12">
-                            <div class="card mb-4">
+                            <div class="card mb-4" style="border-top: 3px solid #14B8A6;">
                                 <div class="card-header">
                                     <div class="row g-2 align-items-center">
                                         <div class="col-12 col-md-4">
@@ -229,7 +233,7 @@
                                                         placeholder="Cari pelanggan" aria-label="Cari pelanggan"
                                                         style="width: 180px" />
                                                 </div>
-                                                <a href="/pelanggan/create" class="btn btn-sm btn-primary">
+                                                <a href="/pelanggan/create" class="btn btn-sm text-white shadow-sm" style="background-color: #14B8A6; border-color: #14B8A6;">
                                                     <i class="bi bi-person-plus-fill me-1" aria-hidden="true"> </i>
                                                     Tambah Pelanggan
                                                 </a>
@@ -260,17 +264,16 @@
                                                         <td>{{ $p->user->email ?? '-' }}</td>
 
                                                         <!-- Kolom Peran dengan Badge Dinamis -->
-                                                        <!-- Kolom Peran dengan Warna yang Lebih Sinkron -->
                                                         <td>
-    @php
-        $role = strtolower($p->role ?? ($p->user->role ?? 'pelanggan'));
-        $isAdmin = ($role == 'admin' || $role == 'administrator');
-    @endphp
+                                                            @php
+                                                                $role = strtolower($p->role ?? ($p->user->role ?? 'pelanggan'));
+                                                                $isAdmin = ($role == 'admin' || $role == 'administrator');
+                                                            @endphp
 
-    <span class="badge {{ $isAdmin ? 'bg-primary' : 'bg-secondary' }}">
-        {{ $isAdmin ? 'Administrator' : 'Pelanggan' }}
-    </span>
-</td>
+                                                            <span class="badge {{ $isAdmin ? 'bg-primary' : 'bg-secondary' }}">
+                                                                {{ $isAdmin ? 'Administrator' : 'Pelanggan' }}
+                                                            </span>
+                                                        </td>
 
                                                         <td>{{ $p->nomor_hp }}</td>
                                                         <td>
