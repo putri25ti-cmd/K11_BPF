@@ -180,7 +180,7 @@
                                                 <a href="{{ route('servis.create') }}"
                                                     class="btn btn-sm text-white shadow-sm"
                                                     style="background-color: #14B8A6; border-color: #14B8A6;">
-                                                    <i class="bi bi-plus-circle-fill me-1" aria-hidden="true"></i>
+                                                    <i class="bi bi-plus-circle me-1" aria-hidden="true"></i>
                                                     Tambah Servis Masuk
                                                 </a>
                                             </div>
