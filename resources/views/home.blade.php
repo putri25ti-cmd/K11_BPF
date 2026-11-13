@@ -5,10 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Asia Phone - Toko & Servis HP</title>
     
-    <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+    <!-- Google Fonts: Inter, Plus Jakarta Sans & Orbitron (Gaya ROG Gaming) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Orbitron:wght@700;800;900&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
     
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -21,6 +21,7 @@
                     fontFamily: {
                         sans: ['Inter', 'sans-serif'],
                         display: ['Plus Jakarta Sans', 'sans-serif'],
+                        rog: ['Orbitron', 'sans-serif'],
                     },
                     colors: {
                         primary: '#14B8A6',    /* Turquoise */
@@ -60,6 +61,49 @@
             html {
                 font-size: 18.5px;
             }
+        }
+
+        /* Animasi Dual ASIA PHONE Super Smooth (Hardware Accelerated) */
+        @keyframes rogUltraSmooth {
+            0% {
+                transform: translate3d(-50%, 0, 0);
+            }
+            100% {
+                transform: translate3d(0%, 0, 0);
+            }
+        }
+
+        @keyframes rogSoftGlow {
+            0%, 100% {
+                text-shadow: 0 0 12px rgba(255, 255, 255, 0.35), 2px 2px 0px #0f766e;
+            }
+            50% {
+                text-shadow: 0 0 22px rgba(255, 255, 255, 0.85), 0 0 32px #5eead4, 2px 2px 0px #0f766e;
+            }
+        }
+
+        .rog-track {
+            width: 100%;
+            overflow: hidden;
+            display: flex;
+            /* Efek fade lembut di ujung kiri dan kanan agar masuk/keluarnya super halus */
+            -webkit-mask-image: linear-gradient(to right, transparent 0%, black 6%, black 94%, transparent 100%);
+            mask-image: linear-gradient(to right, transparent 0%, black 6%, black 94%, transparent 100%);
+        }
+
+        .animate-rog-stream {
+            display: flex;
+            width: max-content;
+            will-change: transform;
+            animation: rogUltraSmooth 14s linear infinite, rogSoftGlow 3.5s ease-in-out infinite;
+        }
+
+        .rog-group {
+            display: flex;
+            align-items: center;
+            gap: 4.5rem;
+            padding-right: 4.5rem;
+            white-space: nowrap;
         }
     </style>
 </head>
@@ -119,7 +163,7 @@
     </nav>
 
     <!-- ================= MINIMALIST SPLIT HERO SECTION ================= -->
-    <section id="servis" class="bg-gradient-to-b from-white to-background pt-12 pb-16 lg:pt-16 lg:pb-20 border-b border-slate-200/80">
+    <section id="servis" class="bg-gradient-to-b from-white to-background pt-12 pb-8 lg:pt-14 lg:pb-10">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
                 
@@ -200,30 +244,48 @@
         </div>
     </section>
 
-    <!-- ================= COMPACT PROMO BANNER ================= -->
-    <section class="pt-12">
+    <!-- ================= BANNER ASIA PHONE (ULTRA SMOOTH TANPA PETIR) ================= -->
+    <section class="pt-2">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="rounded-2xl bg-gradient-to-r from-teal-600 to-primary p-6 sm:p-8 text-white flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 shadow-sm">
-                <div class="max-w-xl">
-                    <span class="inline-block px-2.5 py-0.5 rounded-md bg-white/20 text-[11px] font-bold uppercase tracking-wider mb-2">
-                        Promo Bundling
-                    </span>
-                    <h2 class="font-display text-xl sm:text-2xl font-bold leading-snug">
-                        Hemat 30% Paket Adaptor 20W + Kabel Fast Charging
-                    </h2>
-                    <p class="text-teal-50 text-xs sm:text-sm mt-1">
-                        Booking online sekarang untuk mengunci stok barang selama 1x24 jam di toko.
+            <div class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#0d9488] via-primary to-[#0f766e] p-6 sm:p-8 text-white shadow-md">
+                
+                <!-- Aksen Geometris Gaming Halus di Latar Belakang -->
+                <div class="absolute -right-8 -top-10 w-60 h-60 bg-white/10 rotate-45 pointer-events-none"></div>
+                <div class="absolute left-1/3 -bottom-16 w-44 h-44 bg-teal-950/15 rotate-12 pointer-events-none"></div>
+
+                <!-- Kontainer Penuh Kiri ke Kanan -->
+                <div class="relative z-10 w-full">
+                    <!-- Lintasan Dual Running Text ASIA PHONE Super Smooth -->
+                    <div class="rog-track py-1">
+                        <div class="animate-rog-stream font-rog text-3xl sm:text-4xl md:text-[44px] font-black italic tracking-wider uppercase leading-tight">
+                            <!-- Grup 1 -->
+                            <div class="rog-group">
+                                <span>ASIA PHONE</span>
+                                <span class="w-2.5 h-2.5 bg-teal-200/80 rotate-45 inline-block"></span>
+                                <span>ASIA PHONE</span>
+                                <span class="w-2.5 h-2.5 bg-teal-200/80 rotate-45 inline-block"></span>
+                            </div>
+                            <!-- Grup 2 (Identik persis untuk looping mulus 0% -> -50%) -->
+                            <div class="rog-group" aria-hidden="true">
+                                <span>ASIA PHONE</span>
+                                <span class="w-2.5 h-2.5 bg-teal-200/80 rotate-45 inline-block"></span>
+                                <span>ASIA PHONE</span>
+                                <span class="w-2.5 h-2.5 bg-teal-200/80 rotate-45 inline-block"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <p class="text-teal-50 text-xs sm:text-sm mt-1.5 text-center sm:text-left">
+                        Pusat aksesori gadget & layanan servis bergaransi — booking online sekarang untuk kunci stok selama 1x24 jam.
                     </p>
                 </div>
-                <a href="#katalog" class="bg-white text-slate-800 hover:bg-slate-50 px-5 py-2.5 rounded-xl font-semibold text-sm transition-colors whitespace-nowrap flex items-center gap-2 shadow-sm">
-                    Lihat Produk <i class="ph-bold ph-arrow-right text-primary"></i>
-                </a>
+
             </div>
         </div>
     </section>
 
     <!-- ================= CATALOG SECTION ================= -->
-    <section id="katalog" class="py-14 flex-grow">
+    <section id="katalog" class="py-12 flex-grow">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             
             <!-- Section Header -->
