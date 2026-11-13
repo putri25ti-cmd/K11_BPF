@@ -85,60 +85,60 @@
         <!--end::Header-->
 
         <!--begin::Sidebar-->
-        <aside class="app-sidebar bg-body-secondary shadow" data-bs-theme="dark">
-            <div class="sidebar-brand">
-                <a href="{{ route('produk.index') }}" class="brand-link">
-                    <img src="{{ asset('assets-admin/img/AdminLTELogo.png') }}" alt="AdminLTE Logo"
-                        class="brand-image opacity-75 shadow" />
-                    <span class="brand-text fw-light">AdminLTE 4</span>
-                </a>
+        <aside class="app-sidebar shadow" style="background-color: #14B8A6 !important;" data-bs-theme="dark">
+    <div class="sidebar-brand" style="border-bottom: 1px solid #e2e8f0;">
+        <a href="{{ route('servis.index') }}" class="brand-link d-flex align-items-center gap-2 text-decoration-none">
+            <div class="d-flex align-items-center justify-content-center text-white rounded-lg shadow-sm" style="width: 32px; height: 32px; background-color: #14B8A6;">
+                <i class="bi bi-phone-fill" style="font-size: 16px;"></i>
             </div>
+            <span class="brand-text fw-bold text-dark">Asia<span style="color: #14B8A6;">Phone</span></span>
+        </a>
+    </div>
 
+    <div class="sidebar-wrapper">
+        <nav class="mt-2" aria-label="Main navigation">
+            <ul class="nav sidebar-menu flex-column" data-lte-toggle="treeview" data-accordion="false" id="navigation">
 
-            <div class="sidebar-wrapper">
-                <nav class="mt-2" aria-label="Main navigation">
-                    <ul class="nav sidebar-menu flex-column" data-lte-toggle="treeview" data-accordion="false"
-                        id="navigation">
+                <li class="nav-item">
+                    <a href="#" class="nav-link text-dark">
+                        <i class="nav-icon bi bi-speedometer text-secondary"></i>
+                        <p>Dasbor</p>
+                    </a>
+                </li>
 
-                        <li class="nav-item">
-                            <a href="#" class="nav-link">
-                                <i class="nav-icon bi bi-speedometer"></i>
-                                <p>Dasbor</p>
-                            </a>
-                        </li>
+                <li class="nav-item">
+                    <a href="/pelanggan" class="nav-link text-dark">
+                        <i class="nav-icon bi bi-people text-secondary"></i>
+                        <p>Pelanggan</p>
+                    </a>
+                </li>
 
-                        <li class="nav-item">
-                            <a href="/pelanggan" class="nav-link">
-                                <i class="nav-icon bi bi-people"></i>
-                                <p>Pelanggan</p>
-                            </a>
-                        </li>
+                <li class="nav-item">
+                    <a href="{{ route('produk.index') }}" class="nav-link text-dark">
+                        <i class="nav-icon bi bi-box-seam text-secondary"></i>
+                        <p>Produk</p>
+                    </a>
+                </li>
 
-                        <li class="nav-item">
-                            <a href="{{ route('produk.index') }}" class="nav-link active">
-                                <i class="nav-icon bi bi-box-seam"></i>
-                                <p>Produk</p>
-                            </a>
-                        </li>
+                <li class="nav-item">
+                    <a href="{{ route('pesanan.index') }}" class="nav-link text-dark">
+                        <i class="nav-icon bi bi-cart-check text-secondary"></i>
+                        <p>Pesanan</p>
+                    </a>
+                </li>
 
-                        <li class="nav-item">
-                            <a href="{{ route('pesanan.index') }}" class="nav-link">
-                                <i class="nav-icon bi bi-cart-check"></i>
-                                <p>Pesanan</p>
-                            </a>
-                        </li>
+                <!-- Menu aktif dengan latar hijau toska lembut -->
+                <li class="nav-item">
+                    <a href="{{ route('servis.index') }}" class="nav-link active shadow-sm" style="background-color: #14B8A6 !important; color: white !important;">
+                        <i class="nav-icon bi bi-tools text-white"></i>
+                        <p>Servis HP</p>
+                    </a>
+                </li>
 
-                        <li class="nav-item">
-                            <a href="{{ route('servis.index') }}" class="nav-link">
-                                <i class="nav-icon bi bi-tools"></i>
-                                <p>Servis HP</p>
-                            </a>
-                        </li>
-
-                    </ul>
-                </nav>
-            </div>
-        </aside>
+            </ul>
+        </nav>
+    </div>
+</aside>
         <!--end::Sidebar-->
 
         <!--begin::App Main-->
@@ -219,19 +219,24 @@
                                                         <td>{{ $data_produk->firstItem() + $loop->index }}</td>
                                                         <td>
                                                             @if ($produk->foto)
-                                                                <img src="{{ asset('storage/produk/' . $produk->foto) }}" alt="{{ $produk->nama_produk }}" class="img-thumbnail" style="width: 50px; height: 50px; object-fit: cover;">
+                                                                <img src="{{ asset('storage/produk/' . $produk->foto) }}"
+                                                                    alt="{{ $produk->nama_produk }}"
+                                                                    class="img-thumbnail"
+                                                                    style="width: 50px; height: 50px; object-fit: cover;">
                                                             @else
                                                                 <span class="badge text-bg-secondary">No Foto</span>
                                                             @endif
                                                         </td>
                                                         <td>{{ $produk->nama_produk }}</td>
                                                         <td>
-                                                            <span class="badge text-bg-secondary">{{ $produk->kategori }}</span>
+                                                            <span
+                                                                class="badge text-bg-secondary">{{ $produk->kategori }}</span>
                                                         </td>
                                                         <td>Rp {{ number_format($produk->harga, 0, ',', '.') }}</td>
                                                         <td>
                                                             @if ($produk->stok > 0)
-                                                                <span class="badge text-bg-success">{{ $produk->stok }}</span>
+                                                                <span
+                                                                    class="badge text-bg-success">{{ $produk->stok }}</span>
                                                             @else
                                                                 <span class="badge text-bg-danger">Habis (0)</span>
                                                             @endif
@@ -241,8 +246,7 @@
                                                                 class="btn btn-outline-secondary btn-sm">
                                                                 <i class="bi bi-pencil"></i>
                                                             </a>
-                                                            <form
-                                                                action="{{ route('produk.destroy', $produk->id) }}"
+                                                            <form action="{{ route('produk.destroy', $produk->id) }}"
                                                                 method="POST" class="d-inline"
                                                                 onsubmit="return confirm('Apakah kamu yakin ingin menghapus data produk ini?')">
                                                                 @csrf
