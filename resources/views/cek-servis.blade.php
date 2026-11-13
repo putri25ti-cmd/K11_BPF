@@ -1,18 +1,21 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" class="scroll-smooth">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Cek Status & Pengajuan Servis - Asia Phone</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
             theme: {
                 extend: {
-                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    fontFamily: { 
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
                     colors: {
                         primary: '#14B8A6',
                         primaryHover: '#0f9485',
@@ -26,36 +29,79 @@
         }
     </script>
     <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <style>
+        /* Menjaga proporsi isi website tetap konsisten dan TIDAK mengecil di layar besar */
+        @media (min-width: 1440px) {
+            html {
+                font-size: 17px; /* Membesarkan seluruh skala Tailwind secara proporsional */
+            }
+        }
+        @media (min-width: 1920px) {
+            html {
+                font-size: 18.5px; /* Layar Full HD lebar / monitor eksternal */
+            }
+        }
+    </style>
 </head>
-<body class="font-sans text-slate-800 bg-[#F1F5F9] antialiased flex flex-col min-h-screen">
+<body class="font-sans text-slate-800 bg-[#F1F5F9] antialiased selection:bg-primary selection:text-white flex flex-col min-h-screen">
 
-    <!-- ================= NAVBAR ================= -->
-    <nav class="bg-white shadow-sm sticky top-0 z-40">
+    <!-- ================= CLEAN STICKY NAVBAR ================= -->
+    <nav class="bg-white/90 backdrop-blur-md border-b border-slate-200/80 sticky top-0 z-50">
+        <!-- DISERAGAMKAN: menggunakan max-w-7xl sama seperti main dan footer -->
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex justify-between items-center h-16">
-                <a href="{{ route('home') }}" class="flex-shrink-0 flex items-center gap-2">
-                    <i class="ph-fill ph-device-mobile text-primary text-3xl"></i>
-                    <span class="font-bold text-xl text-primary tracking-tight">Asia Phone</span>
+                <!-- Logo -->
+                <a href="{{ route('home') }}" class="flex items-center gap-2.5 whitespace-nowrap">
+                    <div class="w-9 h-9 rounded-xl bg-primary flex items-center justify-center text-white shadow-sm flex-shrink-0">
+                        <i class="ph-fill ph-device-mobile text-xl"></i>
+                    </div>
+                    <span class="font-display font-bold text-xl text-slate-800 tracking-tight">Asia<span class="text-primary">Phone</span></span>
                 </a>
                 
-                <div class="hidden md:flex space-x-8 items-center">
-                    <a href="{{ route('home') }}" class="text-slate-500 hover:text-primary transition-colors font-medium">Beranda</a>
-                    <a href="{{ route('katalog') }}" class="text-slate-500 hover:text-primary transition-colors font-medium">Katalog</a>
-                    <a href="{{ route('cek-servis') }}" class="text-primary font-semibold border-b-2 border-primary py-5">Cek Servis</a>
+                <!-- Desktop Menu -->
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="{{ route('home') }}" class="text-slate-500 hover:text-slate-900 font-medium text-sm transition-colors whitespace-nowrap">Beranda</a>
+                    <a href="{{ route('katalog') }}" class="text-slate-500 hover:text-slate-900 font-medium text-sm transition-colors whitespace-nowrap">Katalog</a>
+                    <a href="{{ route('cek-servis') }}" class="text-primary font-semibold text-sm whitespace-nowrap">Cek Servis</a>
                 </div>
 
-                <div class="hidden md:flex">
-                    <a href="#" class="bg-primary hover:bg-primaryHover text-white px-5 py-2 rounded-lg font-semibold shadow-sm transition-all flex items-center gap-2">
-                        <i class="ph ph-sign-in text-lg"></i> Login / Daftar
+                <!-- Action Buttons -->
+                <div class="hidden md:flex items-center gap-3">
+                    <a href="{{ route('katalog') }}" class="relative p-2 text-slate-500 hover:text-primary transition-colors" title="Booking Saya">
+                        <i class="ph ph-shopping-bag text-xl"></i>
+                    </a>
+                    <a href="#" class="bg-slate-900 hover:bg-primary text-white px-4 py-2 rounded-xl font-semibold text-sm transition-colors flex items-center gap-2 whitespace-nowrap">
+                        <i class="ph ph-sign-in text-base"></i>
+                        Login / Daftar
                     </a>
                 </div>
+
+                <!-- Mobile menu button -->
+                <div class="md:hidden flex items-center">
+                    <button id="mobile-menu-btn" class="p-2 rounded-lg text-slate-600 hover:bg-slate-100">
+                        <i class="ph ph-list text-2xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Menu Dropdown -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white border-t border-slate-100 px-4 pt-2 pb-4 space-y-1.5">
+            <a href="{{ route('home') }}" class="block px-3 py-2 rounded-lg text-slate-600 font-medium text-sm">Beranda</a>
+            <a href="{{ route('katalog') }}" class="block px-3 py-2 rounded-lg text-slate-600 font-medium text-sm">Katalog</a>
+            <a href="{{ route('cek-servis') }}" class="block px-3 py-2 rounded-lg bg-primary/10 text-primary font-semibold text-sm">Cek Servis</a>
+            <div class="pt-2">
+                <a href="#" class="w-full bg-slate-900 text-white py-2.5 rounded-xl font-semibold text-sm flex justify-center items-center gap-2">
+                    Login / Daftar
+                </a>
             </div>
         </div>
     </nav>
 
     <!-- ================= MAIN CONTENT ================= -->
     <main class="flex-grow py-10">
-        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+        <!-- DISERAGAMKAN: max-w-7xl agar sejajar presisi dari atas sampai footer dan tidak mengecil di layar lebar -->
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
 
             <!-- BAGIAN 1: HEADER & PENGECEKAN STATUS SERVIS -->
             <section>
@@ -64,7 +110,7 @@
                         <a href="{{ route('home') }}" class="inline-flex items-center gap-1 text-sm text-slate-500 hover:text-primary mb-2 transition-colors">
                             <i class="ph ph-arrow-left"></i> Kembali ke Beranda
                         </a>
-                        <h1 class="text-3xl font-bold text-slate-800">Pengecekan & Pengajuan Servis</h1>
+                        <h1 class="text-2xl sm:text-3xl font-bold text-slate-800">Pengecekan & Pengajuan Servis</h1>
                         <p class="text-slate-500 mt-1">Lacak progres perbaikan perangkat atau ajukan servis baru secara online.</p>
                     </div>
 
@@ -160,7 +206,7 @@
                 </div>
             </section>
 
-            <!-- BAGIAN 2: RIWAYAT PENGAJUAN SERVIS (TABEL DIBUAT LEBIH MENONJOL) -->
+            <!-- BAGIAN 2: RIWAYAT PENGAJUAN SERVIS (TABEL MENONJOL) -->
             <section>
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
                     <div>
@@ -169,18 +215,18 @@
                     </div>
                 </div>
 
-                <!-- Wrapper Tabel Menonjol: Shadow Besar, Border Tegas, dan Ring -->
+                <!-- Wrapper Tabel Menonjol -->
                 <div class="bg-white rounded-2xl shadow-xl shadow-slate-300/60 border-2 border-slate-200 ring-1 ring-teal-500/15 overflow-hidden">
                     <div class="overflow-x-auto">
                         <table class="w-full text-left border-collapse">
                             <thead>
                                 <tr class="bg-gradient-to-r from-teal-600 to-teal-500 text-white text-xs uppercase font-bold tracking-wider">
-                                    <th class="py-4 px-5">No. Nota</th>
-                                    <th class="py-4 px-5">Tanggal Pengajuan</th>
+                                    <th class="py-4 px-5 whitespace-nowrap">No. Nota</th>
+                                    <th class="py-4 px-5 whitespace-nowrap">Tanggal Pengajuan</th>
                                     <th class="py-4 px-5">Perangkat & Keluhan</th>
-                                    <th class="py-4 px-5">Estimasi Biaya</th>
-                                    <th class="py-4 px-5">Status</th>
-                                    <th class="py-4 px-5 text-right">Aksi</th>
+                                    <th class="py-4 px-5 whitespace-nowrap">Estimasi Biaya</th>
+                                    <th class="py-4 px-5 whitespace-nowrap">Status</th>
+                                    <th class="py-4 px-5 text-right whitespace-nowrap">Aksi</th>
                                 </tr>
                             </thead>
                             <tbody id="tabel-riwayat-body" class="divide-y divide-slate-200 text-sm">
@@ -264,112 +310,81 @@
         </div>
     </div>
 
-    <!-- ================= FOOTER BERWARNA & TERSTRUKTUR ================= -->
-    <footer class="bg-gradient-to-br from-slate-900 via-slate-800 to-teal-950 text-slate-300 border-t-4 border-primary mt-16">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <!-- ================= FOOTER MINIMALIS & RINGKAS ================= -->
+    <footer class="bg-gradient-to-r from-slate-900 via-slate-800 to-teal-950 text-slate-300 border-t-4 border-primary mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
             
-            <!-- Grid 4 Kolom Informasi -->
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 pb-10 border-b border-slate-700/70">
+            <!-- Grid 3 Kolom Padat -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 pb-5 border-b border-slate-700/70 text-xs">
                 
-                <!-- Kolom 1: Profil Toko -->
+                <!-- Kolom 1: Brand & Alamat Singkat -->
                 <div>
-                    <div class="flex items-center gap-2 mb-4">
-                        <div class="bg-primary/20 p-2 rounded-lg border border-primary/30">
-                            <i class="ph-fill ph-device-mobile text-primary text-2xl"></i>
-                        </div>
-                        <span class="font-bold text-xl text-white tracking-tight">Asia Phone</span>
+                    <div class="flex items-center gap-2 mb-2">
+                        <i class="ph-fill ph-device-mobile text-primary text-xl"></i>
+                        <span class="font-bold text-base text-white tracking-tight">Asia Phone</span>
                     </div>
-                    <p class="text-sm text-slate-400 leading-relaxed mb-4">
-                        Pusat penjualan aksesori, sparepart original, dan layanan servis smartphone bergaransi dengan sistem pelacakan real-time.
+                    <p class="text-slate-400 leading-relaxed mb-2.5">
+                        Pusat aksesori, sparepart original & servis HP bergaransi real-time.
                     </p>
-                    <div class="flex gap-3">
-                        <a href="#" class="w-9 h-9 rounded-lg bg-slate-800 hover:bg-primary text-white flex items-center justify-center transition-colors border border-slate-700">
-                            <i class="ph-fill ph-whatsapp-logo text-lg"></i>
-                        </a>
-                        <a href="#" class="w-9 h-9 rounded-lg bg-slate-800 hover:bg-primary text-white flex items-center justify-center transition-colors border border-slate-700">
-                            <i class="ph-fill ph-instagram-logo text-lg"></i>
-                        </a>
-                    </div>
+                    <p class="text-slate-400 flex items-center gap-1.5">
+                        <i class="ph-fill ph-map-pin text-primary text-sm"></i> Jl. Utama Asia Phone No. 12 &bull; <span class="text-slate-300">+62 812-3456-7890</span>
+                    </p>
                 </div>
 
-                <!-- Kolom 2: Menu Navigasi -->
+                <!-- Kolom 2: Tabel Jam Operasional Mini -->
                 <div>
-                    <h4 class="text-white font-semibold text-sm uppercase tracking-wider mb-4 border-l-4 border-primary pl-2.5">
-                        Navigasi Cepat
-                    </h4>
-                    <ul class="space-y-2.5 text-sm">
-                        <li>
-                            <a href="{{ route('home') }}" class="text-slate-400 hover:text-primary transition-colors flex items-center gap-2">
-                                <i class="ph ph-caret-right text-primary"></i> Beranda Utama
-                            </a>
-                        </li>
-                        <li>
-                            <a href="{{ route('katalog') }}" class="text-slate-400 hover:text-primary transition-colors flex items-center gap-2">
-                                <i class="ph ph-caret-right text-primary"></i> Katalog Produk
-                            </a>
-                        </li>
-                        <li>
-                            <a href="{{ route('cek-servis') }}" class="text-slate-400 hover:text-primary transition-colors flex items-center gap-2">
-                                <i class="ph ph-caret-right text-primary"></i> Cek & Ajukan Servis
-                            </a>
-                        </li>
-                    </ul>
-                </div>
-
-                <!-- Kolom 3: Jam Operasional -->
-                <div>
-                    <h4 class="text-white font-semibold text-sm uppercase tracking-wider mb-4 border-l-4 border-accent pl-2.5">
+                    <h4 class="text-white font-semibold uppercase tracking-wider mb-2 border-l-2 border-accent pl-2">
                         Jam Operasional
                     </h4>
-                    <table class="w-full text-sm text-left border-collapse">
-                        <tbody class="divide-y divide-slate-700/70">
+                    <table class="w-full text-left border-collapse">
+                        <tbody class="divide-y divide-slate-800">
                             <tr>
-                                <td class="py-2 text-slate-400">Senin - Jumat</td>
-                                <td class="py-2 text-right font-semibold text-white">09.00 - 21.00</td>
+                                <td class="py-1 text-slate-400">Senin - Jumat</td>
+                                <td class="py-1 text-right font-medium text-white">09.00 - 21.00</td>
                             </tr>
                             <tr>
-                                <td class="py-2 text-slate-400">Sabtu</td>
-                                <td class="py-2 text-right font-semibold text-white">09.00 - 22.00</td>
+                                <td class="py-1 text-slate-400">Sabtu</td>
+                                <td class="py-1 text-right font-medium text-white">09.00 - 22.00</td>
                             </tr>
                             <tr>
-                                <td class="py-2 text-slate-400">Minggu</td>
-                                <td class="py-2 text-right font-semibold text-accent">10.00 - 18.00</td>
+                                <td class="py-1 text-slate-400">Minggu</td>
+                                <td class="py-1 text-right font-medium text-accent">10.00 - 18.00</td>
                             </tr>
                         </tbody>
                     </table>
                 </div>
 
-                <!-- Kolom 4: Kontak & Lokasi -->
-                <div>
-                    <h4 class="text-white font-semibold text-sm uppercase tracking-wider mb-4 border-l-4 border-primary pl-2.5">
-                        Kontak & Alamat
-                    </h4>
-                    <table class="w-full text-sm text-left">
-                        <tbody>
-                            <tr>
-                                <td class="py-1.5 pr-2 align-top text-primary"><i class="ph-fill ph-map-pin text-lg"></i></td>
-                                <td class="py-1.5 text-slate-400">Jl. Utama Asia Phone No. 12, Pusat Kota</td>
-                            </tr>
-                            <tr>
-                                <td class="py-1.5 pr-2 align-top text-primary"><i class="ph-fill ph-phone-call text-lg"></i></td>
-                                <td class="py-1.5 text-slate-400">+62 812-3456-7890</td>
-                            </tr>
-                            <tr>
-                                <td class="py-1.5 pr-2 align-top text-primary"><i class="ph-fill ph-envelope-simple text-lg"></i></td>
-                                <td class="py-1.5 text-slate-400">cs@asiaphone.id</td>
-                            </tr>
-                        </tbody>
-                    </table>
+                <!-- Kolom 3: Navigasi & Sosial Media -->
+                <div class="md:text-right flex flex-col justify-between">
+                    <div>
+                        <h4 class="text-white font-semibold uppercase tracking-wider mb-2 md:border-r-2 md:border-primary md:pr-2 border-l-2 md:border-l-0 border-primary pl-2 md:pl-0">
+                            Menu Cepat
+                        </h4>
+                        <div class="flex flex-wrap md:justify-end gap-4 text-slate-400 font-medium">
+                            <a href="{{ route('home') }}" class="hover:text-primary transition-colors">Beranda</a>
+                            <a href="{{ route('katalog') }}" class="hover:text-primary transition-colors">Katalog</a>
+                            <a href="{{ route('cek-servis') }}" class="hover:text-primary transition-colors">Cek Servis</a>
+                        </div>
+                    </div>
+
+                    <div class="flex md:justify-end items-center gap-2 mt-3">
+                        <a href="#" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-primary text-white transition-colors inline-flex items-center gap-1 border border-slate-700">
+                            <i class="ph-fill ph-whatsapp-logo text-sm"></i> WhatsApp
+                        </a>
+                        <a href="#" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-primary text-white transition-colors inline-flex items-center gap-1 border border-slate-700">
+                            <i class="ph-fill ph-instagram-logo text-sm"></i> Instagram
+                        </a>
+                    </div>
                 </div>
 
             </div>
 
-            <!-- Baris Bawah Copyright -->
-            <div class="pt-6 flex flex-col sm:flex-row justify-between items-center gap-4 text-xs text-slate-400">
-                <p>&copy; 2026 <span class="text-white font-semibold">Asia Phone</span>. BPF Project. Hak Cipta Dilindungi.</p>
-                <div class="flex gap-5">
+            <!-- Baris Copyright Tipis -->
+            <div class="pt-4 flex flex-col sm:flex-row justify-between items-center gap-2 text-[11px] text-slate-400">
+                <p>&copy; 2026 <span class="text-white font-semibold">Asia Phone</span>. BPF Project.</p>
+                <div class="flex gap-4">
                     <a href="#" class="hover:text-primary transition-colors">Syarat & Ketentuan</a>
-                    <a href="#" class="hover:text-primary transition-colors">Kebijakan Privasi</a>
+                    <a href="#" class="hover:text-primary transition-colors">Privasi</a>
                 </div>
             </div>
 
@@ -378,6 +393,11 @@
 
     <!-- ================= SCRIPT LACAK & PENGAJUAN SERVIS ================= -->
     <script>
+        // Mobile Menu Toggle
+        document.getElementById('mobile-menu-btn').addEventListener('click', () => {
+            document.getElementById('mobile-menu').classList.toggle('hidden');
+        });
+
         let daftarServis = [
             {
                 nota: 'SRV-003',
@@ -432,19 +452,19 @@
                 const rowBg = index % 2 === 1 ? 'bg-slate-50/70' : 'bg-white';
                 return `
                 <tr class="${rowBg} hover:bg-teal-50/60 transition-colors">
-                    <td class="py-4 px-5 font-bold text-teal-600">${item.nota}</td>
-                    <td class="py-4 px-5 text-slate-600 font-medium">${item.tanggal}</td>
+                    <td class="py-4 px-5 font-bold text-teal-600 whitespace-nowrap">${item.nota}</td>
+                    <td class="py-4 px-5 text-slate-600 font-medium whitespace-nowrap">${item.tanggal}</td>
                     <td class="py-4 px-5">
                         <span class="font-bold text-slate-800 block">${item.perangkat}</span>
                         <span class="text-xs text-slate-500">${item.keluhan}</span>
                     </td>
-                    <td class="py-4 px-5 font-semibold text-slate-800">${item.biaya}</td>
-                    <td class="py-4 px-5">
+                    <td class="py-4 px-5 font-semibold text-slate-800 whitespace-nowrap">${item.biaya}</td>
+                    <td class="py-4 px-5 whitespace-nowrap">
                         <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold ${item.badgeClass}">
                             <span class="w-1.5 h-1.5 rounded-full ${item.dotClass}"></span> ${item.status}
                         </span>
                     </td>
-                    <td class="py-4 px-5 text-right">
+                    <td class="py-4 px-5 text-right whitespace-nowrap">
                         <button type="button" onclick="pilihDariRiwayat('${item.nota}')" class="bg-primary hover:bg-primaryHover text-white font-semibold text-xs px-3.5 py-2 rounded-lg shadow-sm transition-all">
                             Lacak Detail
                         </button>
