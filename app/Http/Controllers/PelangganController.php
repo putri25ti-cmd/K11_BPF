@@ -37,7 +37,7 @@ class PelangganController extends Controller
             'email'    => 'required|email|unique:users,email',
             'password' => 'required|min:6',
             'nomor_hp' => 'required|string|max:15',
-            'role'     => 'required|in:admin,pelanggan',
+            'role'     => 'required|in:pelanggan,teknisi,karyawan',
             'status'   => 'required|in:Aktif,Nonaktif',
         ]);
 
@@ -88,7 +88,7 @@ class PelangganController extends Controller
             'name'     => 'required|string|max:255',
             'email'    => 'required|email|unique:users,email,' . $pelanggan->user_id,
             'nomor_hp' => 'required|string|max:15',
-            'role'     => 'required|in:admin,pelanggan',
+            'role'     => 'required|in:pelanggan,teknisi,karyawan',
             'status'   => 'required|in:Aktif,Nonaktif',
         ]);
 

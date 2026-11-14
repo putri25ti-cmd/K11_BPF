@@ -26,15 +26,15 @@ Route::resource('servis', ServisController::class);
 
 // Halaman Beranda
 Route::get('/', function () {
-    return view('home');
+    return view('frontend.home');
 })->name('home');
 
 // Halaman Katalog (15 Card)
 Route::get('/katalog', function () {
-    return view('katalog');
+    return view('frontend.katalog');
 })->name('katalog');
 
 // Halaman Cek Servis (Pengecekan Status + Riwayat Pengajuan + Form Pengajuan)
 Route::get('/cek-servis', function () {
-    return view('cek-servis');
+    return view('frontend.cek-servis');
 })->name('cek-servis');
