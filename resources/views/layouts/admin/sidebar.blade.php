@@ -63,6 +63,17 @@
                         <p>Servis HP</p>
                     </a>
                 </li>
+
+                <!-- Antrean Prioritas -->
+                <li class="nav-item">
+                    <a href="{{ route('antrean-prioritas.index') }}"
+                        class="nav-link {{ request()->is('antrean-prioritas*') ? 'active shadow-sm' : 'text-white' }}"
+                        style="{{ request()->is('antrean-prioritas*') ? 'background-color: #0f766e !important; color: white !important;' : '' }}">
+                        <i class="nav-icon bi bi-lightning-charge"></i>
+                        <p>Antrean Prioritas</p>
+                    </a>
+                </li>
+                
             </ul>
         </nav>
     </div>

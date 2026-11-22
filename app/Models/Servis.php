@@ -17,4 +17,9 @@ class Servis extends Model
     {
         return $this->belongsTo(Pelanggan::class, 'pelanggan_id');
     }
+
+    public function antreanPrioritas()
+    {
+    return $this->hasOne(AntreanPrioritas::class, 'servis_id');
+    }
 }

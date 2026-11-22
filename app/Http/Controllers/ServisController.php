@@ -1,107 +1,132 @@
 <?php
+
 namespace App\Http\Controllers;
 
-use App\Http\Controllers\Controller;
-use App\Models\Servis;
 use App\Models\Pelanggan;
+use App\Models\Servis;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 
 class ServisController extends Controller
 {
-    // Menampilkan daftar servis di panel admin
     public function index()
     {
-        $data_servis = Servis::with(['pelanggan.user', 'pelanggan'])->latest()->get();
+        $data_servis = Servis::with(['pelanggan.user', 'antreanPrioritas'])
+            ->latest()
+            ->get();
+
         return view('admin.servis.index', compact('data_servis'));
     }
 
-    // Menampilkan form tambah servis
     public function create()
     {
-        $data_pelanggan = Pelanggan::with('user')->get();
-        return view('admin.servis.create', compact('data_pelanggan'));
+    $data_pelanggan = Pelanggan::with('user')->get();
+
+    return view('admin.servis.create', compact('data_pelanggan'));
     }
 
-    // Menyimpan data servis baru dan generate nomor tiket otomatis
     public function store(Request $request)
     {
         $request->validate([
-            'pelanggan_id' => 'required',
+            'pelanggan_id' => 'required|exists:pelanggan,id',
             'keluhan_kerusakan' => 'required|string',
-            'metode_pembayaran' => 'required|string|max:50',
+            'total_biaya' => 'nullable|numeric|min:0',
+            'status_pembayaran' => 'nullable|in:Belum Lunas,Bayar Saat Pengambilan,Lunas',
+            'metode_pembayaran' => 'nullable|string|max:50',
         ]);
 
-        // Generate nomor tiket otomatis (Contoh: TIKET-20261110-A1B2)
-        $nomorTiket = 'TIKET-' . date('Ymd') . '-' . strtoupper(substr(uniqid(), -4));
+        $nomorTiket = 'TIKET-' . now()->format('Ymd') . '-' . strtoupper(Str::random(4));
 
-        Servis::create([
+        $servis = Servis::create([
             'pelanggan_id' => $request->pelanggan_id,
             'nomor_tiket' => $nomorTiket,
             'keluhan_kerusakan' => $request->keluhan_kerusakan,
             'status_servis' => 'Menunggu Konfirmasi',
             'total_biaya' => $request->total_biaya ?? 0,
-            'status_pembayaran' => 'Belum Lunas',
-            'metode_pembayaran' => $request->metode_pembayaran,
+            'status_pembayaran' => $request->status_pembayaran ?? 'Belum Lunas',
+            'metode_pembayaran' => $request->metode_pembayaran ?? '',
         ]);
 
-        return redirect()->route('servis.index')->with('success', 'Tiket servis berhasil dibuat dengan nomor: ' . $nomorTiket);
+        return redirect()->route('servis.index')
+            ->with('success', 'Tiket servis berhasil dibuat dengan nomor: ' . $servis->nomor_tiket);
     }
 
-    // Menampilkan form edit servis
+    public function show($id)
+    {
+        $servis = Servis::with(['pelanggan.user', 'antreanPrioritas'])->findOrFail($id);
+
+        return view('admin.servis.show', compact('servis'));
+    }
+
     public function edit($id)
     {
         $servis = Servis::findOrFail($id);
-        $data_pelanggan = Pelanggan::with('user')->get();
-        return view('admin.servis.edit', compact('servis', 'data_pelanggan'));
+        $pelanggan = Pelanggan::with('user')->get();
+
+        return view('admin.servis.edit', compact('servis', 'pelanggan'));
     }
 
-    // Memperbarui data servis dari form edit
     public function update(Request $request, $id)
     {
-        $servis = Servis::findOrFail($id);
-
         $request->validate([
-            'pelanggan_id' => 'required',
+            'pelanggan_id' => 'required|exists:pelanggan,id',
             'keluhan_kerusakan' => 'required|string',
-            'status_servis' => 'required',
-            'total_biaya' => 'required|numeric',
-            'status_pembayaran' => 'required',
-            'metode_pembayaran' => 'required|string|max:50',
+            'status_servis' => 'required|string|max:50',
+            'total_biaya' => 'nullable|numeric|min:0',
+            'status_pembayaran' => 'nullable|in:Belum Lunas,Bayar Saat Pengambilan,Lunas',
+            'metode_pembayaran' => 'nullable|string|max:50',
         ]);
 
-        $servis->update($request->all());
-
-        return redirect()->route('servis.index')->with('success', 'Data servis berhasil diperbarui!');
-    }
-
-    // Fungsi untuk memperbarui status servis secara cepat (opsional)
-    public function updateStatus(Request $request, $id)
-    {
         $servis = Servis::findOrFail($id);
+        $servis->update([
+            'pelanggan_id' => $request->pelanggan_id,
+            'keluhan_kerusakan' => $request->keluhan_kerusakan,
+            'status_servis' => $request->status_servis,
+            'total_biaya' => $request->total_biaya ?? 0,
+            'status_pembayaran' => $request->status_pembayaran ?? 'Belum Lunas',
+            'metode_pembayaran' => $request->metode_pembayaran ?? '',
+        ]);
 
-        if($request->filled('status_servis')) {
-            $servis->status_servis = $request->status_servis;
-        }
-
-        if($request->filled('total_biaya')) {
-            $servis->total_biaya = $request->total_biaya;
-        }
-
-        if($request->filled('status_pembayaran')) {
-            $servis->status_pembayaran = $request->status_pembayaran;
-        }
-
-        $servis->save();
-
-        return redirect()->back()->with('success', 'Status dan data servis berhasil diperbarui!');
+        return redirect()->route('servis.index')
+            ->with('success', 'Data servis berhasil diperbarui.');
     }
 
-    // Menghapus data servis
+    public function updateStatusPembayaran(Request $request, $id)
+    {
+        $request->validate([
+            'status_servis' => 'required|in:Menunggu Konfirmasi,Antre Prioritas,Sedang Dikerjakan,Siap Diambil,Selesai,Diambil,Ditolak',
+            'total_biaya' => 'required|numeric|min:0',
+            'status_pembayaran' => 'required|in:Belum Lunas,Bayar Saat Pengambilan,Lunas',
+        ]);
+
+        $servis = Servis::findOrFail($id);
+        $servis->update([
+            'status_servis' => $request->status_servis,
+            'total_biaya' => $request->total_biaya,
+            'status_pembayaran' => $request->status_pembayaran,
+        ]);
+
+        return redirect()->back()
+            ->with('success', 'Status servis, total biaya, dan status pembayaran tiket ' . $servis->nomor_tiket . ' berhasil disimpan.');
+    }
+
     public function destroy($id)
     {
         $servis = Servis::findOrFail($id);
         $servis->delete();
 
-        return redirect()->back()->with('success', 'Data servis berhasil dihapus!');
+        return redirect()->route('servis.index')
+            ->with('success', 'Data servis berhasil dihapus.');
+    }
+
+    public function tandaiSelesai($id)
+    {
+    $servis = Servis::findOrFail($id);
+    $servis->update([
+        'status_servis' => 'Selesai',
+    ]);
+
+    return redirect()->back()
+        ->with('success', 'Tiket ' . $servis->nomor_tiket . ' ditandai Selesai.');
     }
 }
