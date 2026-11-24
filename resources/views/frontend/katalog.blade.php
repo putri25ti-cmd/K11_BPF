@@ -70,7 +70,7 @@
                     <a href="#grid-katalog" class="relative p-2 text-slate-500 hover:text-primary transition-colors" title="Booking Saya">
                         <i class="ph ph-shopping-bag text-xl"></i>
                     </a>
-                    <a href="#" class="bg-slate-900 hover:bg-primary text-white px-4 py-2 rounded-xl font-semibold text-sm transition-colors flex items-center gap-2 whitespace-nowrap">
+                    <a href="{{ route('login') }}" class="bg-slate-900 hover:bg-primary text-white px-4 py-2 rounded-xl font-semibold text-sm transition-colors flex items-center gap-2 whitespace-nowrap">
                         <i class="ph ph-sign-in text-base"></i>
                         Login / Daftar
                     </a>
@@ -91,7 +91,7 @@
             <a href="{{ route('katalog') }}" class="block px-3 py-2 rounded-lg bg-primary/10 text-primary font-semibold text-sm">Katalog</a>
             <a href="{{ route('cek-servis') }}" class="block px-3 py-2 rounded-lg text-slate-600 font-medium text-sm">Cek Servis</a>
             <div class="pt-2">
-                <a href="#" class="w-full bg-slate-900 text-white py-2.5 rounded-xl font-semibold text-sm flex justify-center items-center gap-2">
+                <a href="{{ route('login') }}" class="w-full bg-slate-900 text-white py-2.5 rounded-xl font-semibold text-sm flex justify-center items-center gap-2">
                     Login / Daftar
                 </a>
             </div>

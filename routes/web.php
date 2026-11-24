@@ -61,3 +61,11 @@ Route::get('/katalog', function () {
 Route::get('/cek-servis', function () {
     return view('frontend.cek-servis');
 })->name('cek-servis');
+
+Route::get('/login', function () {
+    return view('auth.login');
+})->name('login');
+
+Route::get('/register', function () {
+    return view('auth.register');
+})->name('register');
