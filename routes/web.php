@@ -6,66 +6,67 @@ use App\Http\Controllers\ProdukController;
 use App\Http\Controllers\PesananController;
 use App\Http\Controllers\ServisController;
 use App\Http\Controllers\AntreanPrioritasController;
+use App\Http\Controllers\AuthController;
 
-
-Route::get('/', function () {
-    return view('welcome');
-});
-
-Route::get('/dashboard', function () {
-    return view('admin/dashboard');})->name('dashboard');
-
-
-Route::resource('pelanggan', PelangganController::class);
-
-
-Route::resource('produk', ProdukController::class);
-
-Route::resource('pesanan', PesananController::class);
-
-Route::resource('servis', ServisController::class);
-
-Route::resource('antrean-prioritas', AntreanPrioritasController::class);
-
-//Bagian tabel servis terima atau tolak
-Route::post('/antrean-prioritas/servis/{servisId}/terima', [AntreanPrioritasController::class, 'terima'])
-    ->name('antrean-prioritas.terima');
-Route::post('/antrean-prioritas/servis/{servisId}/tolak', [AntreanPrioritasController::class, 'tolak'])
-    ->name('antrean-prioritas.tolak');
-
-    // Bagian tabel antrean prioritas selesai
-Route::post('/antrean-prioritas/{id}/selesai', [AntreanPrioritasController::class, 'selesai'])
-    ->name('antrean-prioritas.selesai');
-Route::post('/antrean-prioritas/{id}/selesai', [AntreanPrioritasController::class, 'selesai'])
-    ->name('antrean-prioritas.selesai');
-
-    // Bagian tabel servis update status pembayaran
-Route::put('/servis/{id}/update-status-pembayaran', [ServisController::class, 'updateStatusPembayaran'])
-    ->name('servis.update-status-pembayaran');
-
-Route::post('/servis/{id}/tandai-selesai', [ServisController::class, 'tandaiSelesai'])
-    ->name('servis.tandai-selesai');
-
-
-// Halaman Beranda
+// ==========================================================
+// 1. AREA FRONTEND & TAMU
+// ==========================================================
 Route::get('/', function () {
     return view('frontend.home');
 })->name('home');
 
-// Halaman Katalog (15 Card)
 Route::get('/katalog', function () {
     return view('frontend.katalog');
 })->name('katalog');
 
-// Halaman Cek Servis (Pengecekan Status + Riwayat Pengajuan + Form Pengajuan)
 Route::get('/cek-servis', function () {
     return view('frontend.cek-servis');
 })->name('cek-servis');
 
-Route::get('/login', function () {
-    return view('auth.login');
-})->name('login');
-
 Route::get('/register', function () {
     return view('auth.register');
 })->name('register');
+Route::post('/register', [AuthController::class, 'register'])->name('auth.register');
+
+Route::get('/login', [AuthController::class, 'index'])->name('login');
+Route::post('/login', [AuthController::class, 'login'])->name('auth.login');
+
+
+// ==========================================================
+// 2. AREA TERTUTUP (WAJIB LOGIN)
+// ==========================================================
+Route::group(['middleware' => ['auth']], function () {
+
+    Route::post('/logout', [AuthController::class, 'logout'])->name('auth.logout');
+
+    // Dashboard & Tabel Pelanggan (Bisa diakses Karyawan dan Teknisi)
+    Route::group(['middleware' => ['checkrole:karyawan,teknisi']], function () {
+        Route::get('/dashboard', function () {
+            return view('admin.dashboard');
+        })->name('dashboard');
+
+        Route::resource('pelanggan', PelangganController::class);
+    });
+
+    // ------------------------------------------------------
+    // KHUSUS KARYAWAN
+    // ------------------------------------------------------
+    Route::group(['middleware' => ['checkrole:karyawan']], function () {
+        Route::resource('produk', ProdukController::class);
+        Route::resource('pesanan', PesananController::class);
+    });
+
+    // ------------------------------------------------------
+    // KHUSUS TEKNISI
+    // ------------------------------------------------------
+    Route::group(['middleware' => ['checkrole:teknisi']], function () {
+        Route::resource('antrean-prioritas', AntreanPrioritasController::class);
+        Route::resource('servis', ServisController::class);
+
+        Route::post('/antrean-prioritas/servis/{servisId}/terima', [AntreanPrioritasController::class, 'terima'])->name('antrean-prioritas.terima');
+        Route::post('/antrean-prioritas/servis/{servisId}/tolak', [AntreanPrioritasController::class, 'tolak'])->name('antrean-prioritas.tolak');
+        Route::post('/antrean-prioritas/{id}/selesai', [AntreanPrioritasController::class, 'selesai'])->name('antrean-prioritas.selesai');
+        Route::put('/servis/{id}/update-status-pembayaran', [ServisController::class, 'updateStatusPembayaran'])->name('servis.update-status-pembayaran');
+        Route::post('/servis/{id}/tandai-selesai', [ServisController::class, 'tandaiSelesai'])->name('servis.tandai-selesai');
+    });
+});

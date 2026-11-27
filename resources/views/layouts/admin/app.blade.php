@@ -17,7 +17,7 @@
     <div class="app-wrapper">
 
         <!-- Panggil Header -->
-        @include('layouts.admin.header')
+        @include('layouts.admin.navbar')
 
         <!-- Panggil Sidebar -->
         @include('layouts.admin.sidebar')

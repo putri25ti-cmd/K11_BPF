@@ -1,0 +1,71 @@
+body {
+    background-color: #F8FAFC;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+    display: none;
+}
+
+.no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+}
+
+/* Menjaga proporsi isi website tetap konsisten dan TIDAK mengecil di layar besar */
+@media (min-width: 1440px) {
+    html {
+        font-size: 17px;
+    }
+}
+
+@media (min-width: 1920px) {
+    html {
+        font-size: 18.5px;
+    }
+}
+
+/* Animasi Dual ASIA PHONE Super Smooth (Hardware Accelerated) */
+@keyframes rogUltraSmooth {
+    0% {
+        transform: translate3d(-50%, 0, 0);
+    }
+
+    100% {
+        transform: translate3d(0%, 0, 0);
+    }
+}
+
+@keyframes rogSoftGlow {
+    0%,
+    100% {
+        text-shadow: 0 0 12px rgba(255, 255, 255, 0.35), 2px 2px 0px #0f766e;
+    }
+
+    50% {
+        text-shadow: 0 0 22px rgba(255, 255, 255, 0.85), 0 0 32px #5eead4, 2px 2px 0px #0f766e;
+    }
+}
+
+.rog-track {
+    width: 100%;
+    overflow: hidden;
+    display: flex;
+    /* Efek fade lembut di ujung kiri dan kanan agar masuk/keluarnya super halus */
+    -webkit-mask-image: linear-gradient(to right, transparent 0%, black 6%, black 94%, transparent 100%);
+    mask-image: linear-gradient(to right, transparent 0%, black 6%, black 94%, transparent 100%);
+}
+
+.animate-rog-stream {
+    display: flex;
+    width: max-content;
+    will-change: transform;
+    animation: rogUltraSmooth 14s linear infinite, rogSoftGlow 3.5s ease-in-out infinite;
+}
+
+.rog-group {
+    display: flex;
+    align-items: center;
+    gap: 4.5rem;
+    padding-right: 4.5rem;
+    white-space: nowrap;
+}
