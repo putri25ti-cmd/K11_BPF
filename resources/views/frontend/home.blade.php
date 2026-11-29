@@ -152,21 +152,6 @@
                 </a>
             </div>
 
-            <!-- Minimal Category Filter -->
-            <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-3 mb-6">
-                <button onclick="filterProducts('all', this)"
-                    class="filter-btn bg-slate-800 text-white px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-colors">Semua</button>
-                <button onclick="filterProducts('casing', this)"
-                    class="filter-btn bg-white text-slate-600 hover:bg-slate-100 border border-slate-200 px-4 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-colors">Casing</button>
-                <button onclick="filterProducts('charger', this)"
-                    class="filter-btn bg-white text-slate-600 hover:bg-slate-100 border border-slate-200 px-4 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-colors">Charger</button>
-                <button onclick="filterProducts('screen', this)"
-                    class="filter-btn bg-white text-slate-600 hover:bg-slate-100 border border-slate-200 px-4 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-colors">Tempered
-                    Glass</button>
-                <button onclick="filterProducts('cable', this)"
-                    class="filter-btn bg-white text-slate-600 hover:bg-slate-100 border border-slate-200 px-4 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-colors">Kabel
-                    Data</button>
-            </div>
 
             <!-- Product Grid -->
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
