@@ -31,6 +31,25 @@
     }
 </script>
 
+<style>
+    /* Animasi berjalan dari kiri ke kanan */
+    @keyframes stream-ltr {
+        0% { transform: translateX(-50%); }
+        100% { transform: translateX(0%); }
+    }
+
+    .animate-rog-stream {
+        display: flex;
+        width: max-content;
+        animation: stream-ltr 15s linear infinite;
+    }
+
+    /* Opsional: Hentikan animasi saat di-hover */
+    .animate-rog-stream:hover {
+        animation-play-state: paused;
+    }
+</style>
+
 <!-- Phosphor Icons -->
 <script src="https://unpkg.com/@phosphor-icons/web"></script>
 

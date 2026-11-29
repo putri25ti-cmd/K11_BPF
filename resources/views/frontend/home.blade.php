@@ -98,24 +98,36 @@
                 <div class="absolute left-1/3 -bottom-16 w-44 h-44 bg-teal-950/15 rotate-12 pointer-events-none"></div>
 
                 <div class="relative z-10 w-full">
-                    <div class="rog-track py-1">
+                    <!-- Wrapper utama dengan overflow hidden -->
+                    <div class="rog-track py-1 overflow-hidden whitespace-nowrap flex">
+                        <!-- Container animasi -->
                         <div
                             class="animate-rog-stream font-rog text-3xl sm:text-4xl md:text-[44px] font-black italic tracking-wider uppercase leading-tight">
-                            <div class="rog-group">
+
+                            <!-- Group 1 -->
+                            <div class="rog-group flex items-center gap-4 pr-4">
+                                <span>ASIA PHONE</span>
+                                <span class="w-2.5 h-2.5 bg-teal-200/80 rotate-45 inline-block"></span>
                                 <span>ASIA PHONE</span>
                                 <span class="w-2.5 h-2.5 bg-teal-200/80 rotate-45 inline-block"></span>
                                 <span>ASIA PHONE</span>
                                 <span class="w-2.5 h-2.5 bg-teal-200/80 rotate-45 inline-block"></span>
                             </div>
-                            <div class="rog-group" aria-hidden="true">
+
+                            <!-- Group 2 (Duplikat persis dari Group 1 untuk loop tanpa batas) -->
+                            <div class="rog-group flex items-center gap-4 pr-4" aria-hidden="true">
+                                <span>ASIA PHONE</span>
+                                <span class="w-2.5 h-2.5 bg-teal-200/80 rotate-45 inline-block"></span>
                                 <span>ASIA PHONE</span>
                                 <span class="w-2.5 h-2.5 bg-teal-200/80 rotate-45 inline-block"></span>
                                 <span>ASIA PHONE</span>
                                 <span class="w-2.5 h-2.5 bg-teal-200/80 rotate-45 inline-block"></span>
                             </div>
+
                         </div>
                     </div>
-                    <p class="text-teal-50 text-xs sm:text-sm mt-1.5 text-center sm:text-left">
+
+                    <p class="text-teal-50 text-xs sm:text-sm mt-3 text-center sm:text-left relative z-20">
                         Pusat aksesori gadget & layanan servis bergaransi — booking online sekarang untuk kunci stok selama
                         1x24 jam.
                     </p>
