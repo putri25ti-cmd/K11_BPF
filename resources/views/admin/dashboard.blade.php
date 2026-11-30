@@ -23,11 +23,11 @@
 
     <div class="app-content">
         <div class="container-fluid">
-            <!-- 4 Kartu Statistik Ringkasan -->
-            <div class="row">
+            <!-- 5 Kartu Statistik Ringkasan -->
+            <div class="row row-cols-2 row-cols-md-3 row-cols-xl-5 g-3 mb-4">
                 <!-- Kotak 1: Total Pesanan -->
-                <div class="col-lg-3 col-6">
-                    <div class="small-box text-bg-primary shadow-sm mb-4"
+                <div class="col">
+                    <div class="small-box text-bg-primary shadow-sm h-100 mb-0"
                         style="background-color: #14B8A6 !important; border-radius: 8px;">
                         <div class="inner p-3">
                             <h3>{{ $jumlah_pesanan ?? 0 }}</h3>
@@ -44,9 +44,9 @@
                     </div>
                 </div>
 
-                <!-- Kotak 2: Total Produk -->
-                <div class="col-lg-3 col-6">
-                    <div class="small-box text-bg-success shadow-sm mb-4"
+                <!-- Kotak 2: Katalog Produk -->
+                <div class="col">
+                    <div class="small-box text-bg-success shadow-sm h-100 mb-0"
                         style="background-color: #0d9488 !important; border-radius: 8px;">
                         <div class="inner p-3">
                             <h3>{{ $jumlah_produk ?? 0 }}</h3>
@@ -64,8 +64,8 @@
                 </div>
 
                 <!-- Kotak 3: Total Pelanggan -->
-                <div class="col-lg-3 col-6">
-                    <div class="small-box text-bg-warning shadow-sm mb-4"
+                <div class="col">
+                    <div class="small-box text-bg-warning shadow-sm h-100 mb-0"
                         style="background-color: #0f766e !important; color: white !important; border-radius: 8px;">
                         <div class="inner p-3">
                             <h3>{{ $jumlah_pelanggan ?? 0 }}</h3>
@@ -82,16 +82,16 @@
                     </div>
                 </div>
 
-                <!-- Kotak 4: Servis HP Aktif -->
-                <div class="col-lg-3 col-6">
-                    <div class="small-box text-bg-danger shadow-sm mb-4"
-                        style="background-color: #115e59 !important; border-radius: 8px;">
+                <!-- Kotak 4: Pengajuan Servis HP -->
+                <div class="col">
+                    <div class="small-box text-bg-info shadow-sm h-100 mb-0"
+                        style="background-color: #0d6e6e !important; color: white !important; border-radius: 8px;">
                         <div class="inner p-3">
-                            <h3>{{ $jumlah_servis ?? 0 }}</h3>
-                            <p class="mb-0">Servis HP Aktif</p>
+                            <h3>{{ $jumlah_pengajuan_servis ?? 0 }}</h3>
+                            <p class="mb-0">Pengajuan Servis HP</p>
                         </div>
                         <div class="small-box-icon position-absolute end-0 top-0 p-3">
-                            <i class="bi bi-tools" style="font-size: 55px; opacity: 0.25;"></i>
+                            <i class="bi bi-clipboard-plus" style="font-size: 55px; opacity: 0.25;"></i>
                         </div>
                         <a href="{{ route('servis.index') }}"
                             class="small-box-footer link-light link-underline-opacity-0 link-underline-opacity-50-hover d-block py-2 px-3 text-white text-decoration-none"
@@ -100,8 +100,27 @@
                         </a>
                     </div>
                 </div>
+
+                <!-- Kotak 5: Servis HP Aktif -->
+                <div class="col">
+                    <div class="small-box text-bg-danger shadow-sm h-100 mb-0"
+                        style="background-color: #115e59 !important; border-radius: 8px;">
+                        <div class="inner p-3">
+                            <h3>{{ $jumlah_servis ?? 0 }}</h3>
+                            <p class="mb-0">Servis HP Aktif</p>
+                        </div>
+                        <div class="small-box-icon position-absolute end-0 top-0 p-3">
+                            <i class="bi bi-tools" style="font-size: 55px; opacity: 0.25;"></i>
+                        </div>
+                        <a href="{{ route('antrean-prioritas.index') }}"
+                            class="small-box-footer link-light link-underline-opacity-0 link-underline-opacity-50-hover d-block py-2 px-3 text-white text-decoration-none"
+                            style="background: rgba(0,0,0,0.15);">
+                            Info Lebih Lanjut <i class="bi bi-arrow-right-circle ms-1"></i>
+                        </a>
+                    </div>
+                </div>
             </div>
-            <!-- /Akhir 4 Kartu Statistik -->
+            <!-- /Akhir 5 Kartu Statistik -->
 
             <!-- Sambutan & Informasi Sistem -->
             <div class="row">
