@@ -12,7 +12,7 @@
                 <div class="col-sm-6">
                     <nav aria-label="breadcrumb">
                         <ol class="breadcrumb float-sm-end">
-                            <li class="breadcrumb-item"><a href="#">Beranda</a></li>
+                            <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">Beranda</a></li>
                             <li class="breadcrumb-item active" aria-current="page">Dasbor</li>
                         </ol>
                     </nav>
@@ -74,7 +74,7 @@
                         <div class="small-box-icon position-absolute end-0 top-0 p-3">
                             <i class="bi bi-people" style="font-size: 55px; opacity: 0.25;"></i>
                         </div>
-                        <a href="/pelanggan"
+                        <a href="{{ route('pelanggan.index') }}"
                             class="small-box-footer link-light link-underline-opacity-0 link-underline-opacity-50-hover d-block py-2 px-3 text-white text-decoration-none"
                             style="background: rgba(0,0,0,0.15);">
                             Info Lebih Lanjut <i class="bi bi-arrow-right-circle ms-1"></i>
@@ -111,7 +111,7 @@
                             <h3 class="card-title fw-bold">Selamat Datang di Panel Admin AsiaPhone</h3>
                         </div>
                         <div class="card-body">
-                            <p class="text-secondary mb-1">Halo, <strong>Admin Utama</strong>! Gunakan panel navigasi di
+                            <p class="text-secondary mb-1">Halo, <strong>{{ Auth::user()->name ?? 'Admin' }}</strong>! Gunakan panel navigasi di
                                 sebelah kiri untuk mengelola data operasional toko, mulai dari manajemen produk aksesoris,
                                 transaksi pesanan, data pelanggan, hingga tiket servis masuk.</p>
                             <hr class="text-muted">

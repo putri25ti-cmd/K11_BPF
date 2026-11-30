@@ -20,9 +20,9 @@ class ServisController extends Controller
 
     public function create()
     {
-    $data_pelanggan = Pelanggan::with('user')->get();
+        $data_pelanggan = Pelanggan::with('user')->get();
 
-    return view('admin.servis.create', compact('data_pelanggan'));
+        return view('admin.servis.create', compact('data_pelanggan'));
     }
 
     public function store(Request $request)
@@ -121,12 +121,12 @@ class ServisController extends Controller
 
     public function tandaiSelesai($id)
     {
-    $servis = Servis::findOrFail($id);
-    $servis->update([
-        'status_servis' => 'Selesai',
-    ]);
+        $servis = Servis::findOrFail($id);
+        $servis->update([
+            'status_servis' => 'Selesai',
+        ]);
 
-    return redirect()->back()
-        ->with('success', 'Tiket ' . $servis->nomor_tiket . ' ditandai Selesai.');
+        return redirect()->back()
+            ->with('success', 'Tiket ' . $servis->nomor_tiket . ' ditandai Selesai.');
     }
 }

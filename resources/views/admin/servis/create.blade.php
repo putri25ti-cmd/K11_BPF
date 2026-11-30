@@ -64,8 +64,11 @@
                                 <!-- Metode Pembayaran -->
                                 <div class="mb-3">
                                     <label for="metode_pembayaran" class="form-label">Metode Pembayaran</label>
-                                    <input type="text" class="form-control" id="metode_pembayaran"
-                                        name="metode_pembayaran" placeholder="Contoh: Tunai / Transfer" required>
+                                    <select class="form-control" id="metode_pembayaran" name="metode_pembayaran" required>
+                                        <option value="">-- Pilih Metode Pembayaran --</option>
+                                        <option value="Tunai">Tunai</option>
+                                        <option value="Transfer">Transfer</option>
+                                    </select>
                                 </div>
                             </div>
                             <div class="card-footer">
