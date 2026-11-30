@@ -80,8 +80,6 @@
                 <div>
                     <div class="flex items-center justify-between mb-1.5">
                         <label for="password" class="block text-sm font-medium text-slate-700">Password</label>
-                        <a href="#" class="text-xs font-medium text-primary hover:text-primaryHover">Lupa
-                            password?</a>
                     </div>
                     <div class="relative">
                         <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
@@ -95,13 +93,6 @@
                             <i id="eye-login" class="ph ph-eye text-lg"></i>
                         </button>
                     </div>
-                </div>
-
-                <!-- Ingat Saya -->
-                <div class="flex items-center">
-                    <input id="remember" name="remember" type="checkbox"
-                        class="h-4 w-4 text-primary focus:ring-primary border-slate-300 rounded">
-                    <label for="remember" class="ml-2 block text-sm text-slate-600">Ingat saya</label>
                 </div>
 
                 <!-- Tombol Submit -->
