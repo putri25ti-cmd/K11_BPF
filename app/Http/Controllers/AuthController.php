@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use App\Models\User;
+use App\Models\Pelanggan;
 use Illuminate\Support\Facades\Hash;
 
 class AuthController extends Controller
@@ -61,15 +62,22 @@ class AuthController extends Controller
         $request->validate([
             'name' => 'required|string|max:100',
             'email' => 'required|email|unique:users,email',
-            'password' => 'required|min:8|confirmed', // 'confirmed' akan otomatis mengecek input 'password_confirmation'
+            'password' => 'required|min:8|confirmed',
+            'nomor_hp' => 'required|string|max:20', // 'confirmed' akan otomatis mengecek input 'password_confirmation'
         ]);
 
         // 2. Simpan data ke dalam database (tambahkan 'phone')
-        User::create([
+        $user = User::create([
             'name' => $request->name,
             'email' => $request->email,
             'password' => Hash::make($request->password),
             'role' => 'pelanggan'
+        ]);
+
+        Pelanggan::create([
+            'user_id' => $user->id, // Mengambil ID dari user yang baru saja dibuat di atas
+            'nomor_hp' => $request->nomor_hp,
+            'status' => 'Aktif' // Sesuaikan nilainya dengan opsi ENUM di database kamu ('aktif', 'Aktif', dsb)
         ]);
 
         // 3. Kembalikan pengguna ke halaman login dengan pesan sukses

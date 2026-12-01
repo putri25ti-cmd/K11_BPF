@@ -8,6 +8,9 @@ use App\Http\Controllers\ProdukController;
 use App\Http\Controllers\PesananController;
 use App\Http\Controllers\ServisController;
 use App\Http\Controllers\AntreanPrioritasController;
+use App\Http\Controllers\BookingController;
+use App\Models\Produk; // Pastikan ini ada di bagian atas file
+use Illuminate\Http\Request;
 
 // ==========================================================
 // 1. AREA FRONTEND & TAMU
@@ -30,11 +33,31 @@ Route::post('/register', [AuthController::class, 'register'])->name('auth.regist
 Route::get('/login', [AuthController::class, 'index'])->name('login');
 Route::post('/login', [AuthController::class, 'login'])->name('auth.login');
 
+Route::get('/', function () {
+    // Ambil 4 produk saja untuk ditampilkan di Home (yang stoknya masih ada)
+    $produks = Produk::where('stok', '>', 0)->take(4)->get();
+    return view('frontend.home', compact('produks'));
+})->name('home');
+
+Route::get('/katalog', function (Request $request) {
+    $filterableColumns = ['kategori'];
+    $searchableColumns = ['nama_produk', 'kategori'];
+
+    $produks = Produk::filter($request, $filterableColumns)
+        ->search($request, $searchableColumns)
+        ->paginate(8)
+        ->withQueryString();
+
+    return view('frontend.katalog', compact('produks'));
+})->name('katalog');
 
 // ==========================================================
 // 2. AREA TERTUTUP (WAJIB LOGIN)
 // ==========================================================
 Route::group(['middleware' => ['auth']], function () {
+
+    Route::get('/booking', [BookingController::class, 'create'])->name('booking');
+    Route::post('/booking', [BookingController::class, 'store'])->name('booking.store');
 
     Route::post('/logout', [AuthController::class, 'logout'])->name('auth.logout');
 
