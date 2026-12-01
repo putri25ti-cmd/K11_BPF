@@ -2,10 +2,11 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Servis;
 use App\Models\AntreanPrioritas;
+use App\Models\Servis;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 class AntreanPrioritasController extends Controller
 {
@@ -70,6 +71,53 @@ class AntreanPrioritasController extends Controller
             ->with('success', 'Tiket masuk ke Antrean Prioritas sebagai ' . $statusPrioritas . '.');
     }
 
+    public function updateEstimasiBiaya(Request $request, $id)
+    {
+        $request->validate([
+            'estimasi_biaya' => 'required|string|max:100',
+            'catatan_biaya'  => 'nullable|string|max:255',
+        ]);
+
+        $prioritas = AntreanPrioritas::with('servis')->findOrFail($id);
+        $servis = $prioritas->servis;
+
+        if (!$servis) {
+            return redirect()->back()->withErrors(['error' => 'Data servis tidak ditemukan.']);
+        }
+
+        $estimasiTeks = trim($request->estimasi_biaya);
+
+        // Ambil semua deretan angka (mengabaikan titik/spasi pemisah ribuan)
+        preg_match_all('/\d[\d\.]*/', $estimasiTeks, $matches);
+        $angkaList = collect($matches[0] ?? [])
+            ->map(fn($n) => (float) str_replace('.', '', $n))
+            ->filter(fn($n) => $n >= 0);
+
+        // Ambil angka tertinggi jika berupa rentang (misal 500.000 - 800.000 -> 800000), atau 0 jika belum ada angka
+        $totalBiayaAngka = $angkaList->isNotEmpty() ? $angkaList->max() : 0;
+
+        $catatanGabungan = $estimasiTeks;
+        if (!empty($request->catatan_biaya)) {
+            $catatanGabungan .= ' — ' . trim($request->catatan_biaya);
+        }
+
+        $updateData = [
+            'total_biaya' => $totalBiayaAngka,
+        ];
+
+        if (Schema::hasColumn('servis', 'status_konfirmasi_biaya')) {
+            $updateData['status_konfirmasi_biaya'] = 'Menunggu Konfirmasi';
+        }
+        if (Schema::hasColumn('servis', 'catatan_biaya')) {
+            $updateData['catatan_biaya'] = mb_substr($catatanGabungan, 0, 255);
+        }
+
+        $servis->update($updateData);
+
+        return redirect()->back()
+            ->with('success', 'Estimasi biaya tiket ' . $servis->nomor_tiket . ' dikirim (' . $estimasiTeks . ') dan menunggu konfirmasi pelanggan.');
+    }
+
     public function tolak(Request $request, $servisId)
     {
         $servis = Servis::findOrFail($servisId);
@@ -89,36 +137,51 @@ class AntreanPrioritasController extends Controller
     }
 
     public function selesai(Request $request, $id)
-{
-    $request->validate([
-        'status_servis' => 'required|in:Sedang Dikerjakan,Siap Diambil,Selesai',
-        'total_biaya' => 'required|numeric|min:0',
-        'status_pembayaran' => 'required|in:Belum Lunas,Bayar Saat Pengambilan,Lunas',
-    ]);
+    {
+        $request->validate([
+            'status_servis' => 'required|in:Sedang Dikerjakan,Siap Diambil,Selesai',
+            'total_biaya' => 'required|numeric|min:0',
+            'status_pembayaran' => 'required|in:Belum Lunas,Bayar Saat Pengambilan,Lunas',
+        ]);
 
-    $prioritas = AntreanPrioritas::with('servis')->findOrFail($id);
+        $prioritas = AntreanPrioritas::with('servis')->findOrFail($id);
 
-    DB::transaction(function () use ($request, $prioritas) {
-        if ($prioritas->servis) {
-            $prioritas->servis->update([
-                'status_servis' => $request->status_servis,
-                'total_biaya' => $request->total_biaya,
-                'status_pembayaran' => $request->status_pembayaran,
-            ]);
+        if (
+            $prioritas->servis &&
+            Schema::hasColumn('servis', 'status_konfirmasi_biaya') &&
+            $prioritas->servis->status_konfirmasi_biaya === 'Menunggu Konfirmasi'
+        ) {
+            return redirect()->back()
+                ->withErrors(['error' => 'Estimasi biaya masih menunggu persetujuan pelanggan sebelum tiket diselesaikan.']);
         }
 
-        if (in_array($request->status_servis, ['Siap Diambil', 'Selesai'])) {
-            $prioritas->update([
-                'status_prioritas' => 'Selesai',
-            ]);
-        }
+        DB::transaction(function () use ($request, $prioritas) {
+            if ($prioritas->servis) {
+                $servisUpdate = [
+                    'status_servis' => $request->status_servis,
+                    'total_biaya' => $request->total_biaya,
+                    'status_pembayaran' => $request->status_pembayaran,
+                ];
 
-        $this->rapikanUrutanAntrean();
-    });
+                if (Schema::hasColumn('servis', 'status_konfirmasi_biaya')) {
+                    $servisUpdate['status_konfirmasi_biaya'] = 'Disetujui';
+                }
 
-    return redirect()->back()
-        ->with('success', 'Status servis (' . $request->status_servis . ') dan pembayaran (' . $request->status_pembayaran . ') berhasil disimpan.');
-}
+                $prioritas->servis->update($servisUpdate);
+            }
+
+            if (in_array($request->status_servis, ['Siap Diambil', 'Selesai'])) {
+                $prioritas->update([
+                    'status_prioritas' => 'Selesai',
+                ]);
+            }
+
+            $this->rapikanUrutanAntrean();
+        });
+
+        return redirect()->back()
+            ->with('success', 'Status servis (' . $request->status_servis . ') dan pembayaran (' . $request->status_pembayaran . ') berhasil disimpan.');
+    }
 
     public function destroy($id)
     {

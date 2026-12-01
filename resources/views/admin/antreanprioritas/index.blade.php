@@ -1,6 +1,6 @@
 @extends('layouts.admin.app')
 
-@section('title', 'Antrean Prioritas Servis')
+@section('title', 'Antrean Prioritas')
 
 @section('content')
     <div class="app-content-header">
@@ -48,164 +48,249 @@
 
     <div class="app-content">
         <div class="container-fluid">
-            <div class="row">
-                <div class="col-12">
-                    <div class="card mb-4" style="border-top: 3px solid #14B8A6;">
-                        <div class="card-header">
-                            <div class="d-flex justify-content-between align-items-center">
-                                <h3 class="card-title mb-0">Daftar Antrean Prioritas </h3>
-                                <span class="badge text-bg-warning">Jalur Prioritas</span>
-                            </div>
-                        </div>
+            <div class="card mb-4" style="border-top: 3px solid #14B8A6;">
+                <div class="card-header d-flex align-items-center justify-content-between gap-2">
+                    <h3 class="card-title mb-0 w-auto">Daftar Antrean Prioritas</h3>
+                    <span class="badge bg-warning text-dark ms-auto">Jalur Prioritas</span>
+                </div>
 
-                        <div class="card-body p-0">
-                            <div class="table-responsive">
-                                <table class="table table-hover align-middle m-0">
-                                    <thead>
-                                        <tr>
-                                            <th class="text-nowrap" style="width: 75px;">Urutan</th>
-                                            <th class="text-nowrap">Nomor Tiket</th>
-                                            <th class="text-nowrap">Informasi Pelanggan</th>
-                                            <th>Keluhan Kerusakan</th>
-                                            <th class="text-nowrap">Tingkat Prioritas</th>
-                                            <th class="text-end text-nowrap">Aksi</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        @forelse ($antreanPrioritas as $item)
-                                            <tr>
-                                                <td class="fw-semibold text-dark text-nowrap">#{{ $item->urutan_prioritas }}
-                                                </td>
-                                                <td class="fw-bold text-nowrap">
-                                                    {{ $item->servis->nomor_tiket ?? '-' }}
-                                                    @if (($item->servis->status_servis ?? '') === 'Sedang Dikerjakan')
-                                                        <div class="mt-1">
-                                                            <span class="badge bg-info text-dark">Sedang Dikerjakan</span>
-                                                        </div>
-                                                    @endif
-                                                </td>
-                                                <td class="text-nowrap">
-                                                    <div class="fw-semibold">
-                                                        {{ $item->servis->pelanggan->user->name ?? '-' }}</div>
-                                                    <div class="text-muted small">
-                                                        <i
-                                                            class="bi bi-telephone me-1"></i>{{ $item->servis->pelanggan->nomor_hp ?? '-' }}
-                                                    </div>
-                                                </td>
-                                                <td
-                                                    style="max-width: 280px; overflow-wrap: anywhere; word-break: break-word;">
-                                                    {{ $item->servis->keluhan_kerusakan ?? '-' }}
-                                                </td>
-                                                <td class="text-nowrap">
-                                                    @if ($item->status_prioritas === 'Prioritas Tinggi')
-                                                        <span class="badge bg-danger">Prioritas Tinggi</span>
-                                                    @else
-                                                        <span class="badge bg-success">Prioritas Rendah</span>
-                                                    @endif
-                                                </td>
-                                                <td class="text-end text-nowrap">
-                                                    <div class="d-inline-flex align-items-center gap-1">
-                                                        <button type="button" class="btn btn-sm text-white"
-                                                            style="background-color: #14B8A6; border-color: #14B8A6;"
-                                                            data-bs-toggle="modal"
-                                                            data-bs-target="#modalUpdateServis{{ $item->id }}">
-                                                            <i class="bi bi-check-circle me-1"></i> Selesai
-                                                        </button>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle m-0">
+                            <thead>
+                                <tr>
+                                    <th style="width: 70px;">Urutan</th>
+                                    <th class="text-nowrap">Nomor Tiket</th>
+                                    <th class="text-nowrap">Informasi Pelanggan</th>
+                                    <th>Keluhan Kerusakan</th>
+                                    <th class="text-nowrap">Tingkat Prioritas</th>
+                                    <th class="text-nowrap">Estimasi Biaya</th>
+                                    <th class="text-nowrap">Status</th>
+                                    <th class="text-end text-nowrap">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @forelse ($antreanPrioritas as $item)
+                                    @php
+                                        $srv = $item->servis;
+                                        $biaya = (float) ($srv->total_biaya ?? 0);
+                                        $statusKonf = $srv->status_konfirmasi_biaya ?? null;
+                                        $rawCatatan = (string) ($srv->catatan_biaya ?? '');
 
-                                                        <form action="{{ route('antrean-prioritas.destroy', $item->id) }}"
-                                                            method="POST" class="d-inline"
-                                                            onsubmit="return confirm('Keluarkan tiket ini dari antrean prioritas?')">
-                                                            @csrf
-                                                            @method('DELETE')
-                                                            <button type="submit" class="btn btn-outline-danger btn-sm"
-                                                                title="Keluarkan dari Prioritas">
-                                                                <i class="bi bi-x-circle me-1"></i> Keluarkan
-                                                            </button>
-                                                        </form>
-                                                    </div>
-                                                </td>
-                                            </tr>
-                                        @empty
-                                            <tr>
-                                                <td colspan="6" class="text-center py-4 text-muted">
-                                                    Belum ada tiket di antrean prioritas.
-                                                </td>
-                                            </tr>
-                                        @endforelse
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
+                                        if (str_contains($rawCatatan, '||')) {
+                                            [$catatanKomponen, $rentangTeks] = explode('||', $rawCatatan, 2);
+                                        } elseif (str_contains($rawCatatan, ' — ')) {
+                                            [$rentangTeks, $catatanKomponen] = explode(' — ', $rawCatatan, 2);
+                                        } else {
+                                            $catatanKomponen = '';
+                                            $rentangTeks = $rawCatatan;
+                                        }
+
+                                        $catatanKomponen = trim($catatanKomponen);
+                                        $rentangTeks = trim($rentangTeks);
+                                    @endphp
+                                    <tr>
+                                        <td class="fw-bold">#{{ $item->urutan_prioritas }}</td>
+                                        <td class="fw-bold text-nowrap">{{ $srv->nomor_tiket ?? '-' }}</td>
+                                        <td class="text-nowrap">
+                                            <div class="fw-semibold">{{ $srv->pelanggan->user->name ?? '-' }}</div>
+                                            <div class="text-muted small">
+                                                <i class="bi bi-telephone me-1"></i>{{ $srv->pelanggan->nomor_hp ?? '-' }}
+                                            </div>
+                                        </td>
+                                        <td style="max-width: 240px; word-break: break-word;">
+                                            {{ $srv->keluhan_kerusakan ?? '-' }}
+                                        </td>
+                                        <td class="text-nowrap">
+                                            @if ($item->status_prioritas === 'Prioritas Tinggi')
+                                                <span class="badge bg-danger">Prioritas Tinggi</span>
+                                            @else
+                                                <span class="badge bg-success">Prioritas Rendah</span>
+                                            @endif
+                                        </td>
+                                        <td class="text-nowrap">
+                                            @if ($catatanKomponen !== '')
+                                                <div class="text-muted small mb-0.5" style="white-space: normal; max-width: 200px;">
+                                                    {{ $catatanKomponen }}
+                                                </div>
+                                            @endif
+
+                                            @if ($biaya > 0 && $statusKonf === 'Disetujui')
+                                                <div class="fw-semibold">Rp {{ number_format($biaya, 0, ',', '.') }}</div>
+                                            @elseif ($statusKonf === 'Menunggu Konfirmasi' && $rentangTeks !== '')
+                                                <div class="fw-semibold">{{ $rentangTeks }}</div>
+                                            @elseif ($biaya > 0)
+                                                <div class="fw-semibold">Rp {{ number_format($biaya, 0, ',', '.') }}</div>
+                                            @else
+                                                <div class="text-muted">-</div>
+                                            @endif
+                                        </td>
+                                        <td class="text-nowrap">
+                                            @if ($statusKonf === 'Menunggu Konfirmasi')
+                                                <span class="badge bg-warning text-dark">Menunggu Konfirmasi</span>
+                                            @elseif ($statusKonf === 'Disetujui')
+                                                <span class="badge bg-success">Disetujui</span>
+                                            @elseif ($statusKonf === 'Ditolak')
+                                                <span class="badge bg-danger">Ditolak</span>
+                                            @else
+                                                <span class="text-muted">-</span>
+                                            @endif
+                                        </td>
+                                        <td class="text-end text-nowrap">
+                                            <div class="d-inline-flex align-items-center gap-1">
+                                                <button type="button" class="btn btn-outline-primary btn-sm"
+                                                    data-bs-toggle="modal"
+                                                    data-bs-target="#modalEstimasiBiaya{{ $item->id }}">
+                                                    <i class="bi bi-cash-coin me-1"></i> Edit Biaya
+                                                </button>
+
+                                                <button type="button" class="btn btn-sm text-white"
+                                                    style="background-color: #14B8A6; border-color: #14B8A6;"
+                                                    data-bs-toggle="modal"
+                                                    data-bs-target="#modalSelesaiPrioritas{{ $item->id }}">
+                                                    <i class="bi bi-check-circle me-1"></i> Selesai
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                @empty
+                                    <tr>
+                                        <td colspan="8" class="text-center py-4 text-muted">
+                                            Tidak ada tiket dalam antrean prioritas.
+                                        </td>
+                                    </tr>
+                                @endforelse
+                            </tbody>
+                        </table>
                     </div>
                 </div>
             </div>
         </div>
     </div>
 
-    {{-- MODAL UPDATE STATUS SERVIS, TOTAL BIAYA & PEMBAYARAN (DI LUAR TABEL) --}}
     @foreach ($antreanPrioritas as $item)
-        <div class="modal fade" id="modalUpdateServis{{ $item->id }}" tabindex="-1" aria-hidden="true">
+        @php
+            $srv = $item->servis;
+            $rawModalCatatan = (string) ($srv->catatan_biaya ?? '');
+            if (str_contains($rawModalCatatan, '||')) {
+                [$modalCatatan, $modalRentang] = explode('||', $rawModalCatatan, 2);
+            } elseif (str_contains($rawModalCatatan, ' — ')) {
+                [$modalRentang, $modalCatatan] = explode(' — ', $rawModalCatatan, 2);
+            } else {
+                $modalCatatan = '';
+                $modalRentang = $rawModalCatatan;
+            }
+        @endphp
+
+        {{-- Form Keluarkan ditaruh terpisah agar tidak bersarang di dalam form modal --}}
+        <form id="formKeluarkan{{ $item->id }}"
+            action="{{ route('antrean-prioritas.destroy', $item->id) }}"
+            method="POST"
+            onsubmit="return confirm('Keluarkan tiket ini dari antrean prioritas?')">
+            @csrf
+            @method('DELETE')
+        </form>
+
+        <!-- Modal Edit Biaya -->
+        <div class="modal fade" id="modalEstimasiBiaya{{ $item->id }}" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content" style="border-top: 4px solid #14B8A6;">
+                    <form action="{{ route('antrean-prioritas.update-estimasi', $item->id) }}" method="POST">
+                        @csrf
+                        @method('PUT')
+                        <div class="modal-header">
+                            <h5 class="modal-title fw-bold">
+                                Estimasi Biaya — {{ $srv->nomor_tiket ?? '-' }}
+                            </h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold">Estimasi Biaya (Rp)</label>
+                                <input type="text" name="estimasi_biaya" class="form-control" maxlength="100"
+                                    value="{{ trim($modalRentang) !== '' ? trim($modalRentang) : (($srv->total_biaya ?? 0) > 0 ? number_format($srv->total_biaya, 0, ',', '.') : '') }}"
+                                    placeholder="Contoh: 500.000 - 800.000 atau 250.000" required>
+                                <div class="form-text">Boleh satu nominal atau rentang pakai tanda hubung (-).</div>
+                            </div>
+                            <div class="mb-2">
+                                <label class="form-label fw-semibold">Catatan Tambahan Komponen (Opsional)</label>
+                                <input type="text" name="catatan_biaya" class="form-control" maxlength="255"
+                                    value="{{ trim($modalCatatan) }}"
+                                    placeholder="Contoh: Penambahan baterai">
+                            </div>
+                        </div>
+                        <div class="modal-footer d-flex justify-content-between align-items-center">
+                            <button type="submit" form="formKeluarkan{{ $item->id }}"
+                                class="btn btn-outline-danger btn-sm">
+                                <i class="bi bi-x-circle me-1"></i> Keluarkan dari Prioritas
+                            </button>
+
+                            <div class="d-flex gap-2">
+                                <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Batal</button>
+                                <button type="submit" class="btn btn-sm text-white"
+                                    style="background-color: #14B8A6; border-color: #14B8A6;">
+                                    Kirim ke Pelanggan
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal Selesaikan Pengerjaan -->
+        <div class="modal fade" id="modalSelesaiPrioritas{{ $item->id }}" tabindex="-1" aria-hidden="true">
             <div class="modal-dialog modal-dialog-centered">
                 <div class="modal-content" style="border-top: 4px solid #14B8A6;">
                     <form action="{{ route('antrean-prioritas.selesai', $item->id) }}" method="POST">
                         @csrf
                         <div class="modal-header">
                             <h5 class="modal-title fw-bold">
-                                Update Servis — {{ $item->servis->nomor_tiket ?? '-' }}
+                                Selesaikan Pengerjaan — {{ $srv->nomor_tiket ?? '-' }}
                             </h5>
                             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                         </div>
                         <div class="modal-body">
                             <div class="mb-3">
-                                <label class="form-label fw-semibold">Status Servis</label>
+                                <label class="form-label fw-semibold">Status Servis Selanjutnya</label>
                                 <select name="status_servis" class="form-select" required>
-                                    <option value="Sedang Dikerjakan"
-                                        {{ ($item->servis->status_servis ?? '') === 'Sedang Dikerjakan' ? 'selected' : '' }}>
-                                        Sedang Dikerjakan
-                                    </option>
-                                    <option value="Siap Diambil"
-                                        {{ ($item->servis->status_servis ?? '') === 'Siap Diambil' ? 'selected' : '' }}>
-                                        Siap Diambil
-                                    </option>
+                                    <option value="Siap Diambil" selected>Siap Diambil</option>
+                                    <option value="Sedang Dikerjakan">Sedang Dikerjakan</option>
                                 </select>
-                                <div class="form-text">
-                                    Jika memilih <strong>Siap Diambil</strong>, tiket akan diperbarui statusnya dan selesai
-                                    dari daftar antrean prioritas.
-                                </div>
                             </div>
-
                             <div class="mb-3">
                                 <label class="form-label fw-semibold">Total Biaya (Rp)</label>
-                                <input type="number" name="total_biaya" class="form-control" min="0"
-                                    step="any" value="{{ $item->servis->total_biaya ?? 0 }}"
-                                    placeholder="Contoh: 150000" required>
+                                <input type="number" name="total_biaya" class="form-control" min="0" step="any"
+                                    value="{{ $srv->total_biaya ?? 0 }}" required>
                             </div>
-
                             <div class="mb-2">
                                 <label class="form-label fw-semibold">Status Pembayaran</label>
                                 <select name="status_pembayaran" class="form-select" required>
-                                    <option value="Belum Lunas"
-                                        {{ ($item->servis->status_pembayaran ?? '') === 'Belum Lunas' ? 'selected' : '' }}>
+                                    <option value="Belum Lunas" {{ ($srv->status_pembayaran ?? '') === 'Belum Lunas' ? 'selected' : '' }}>
                                         Belum Lunas
                                     </option>
-                                    <option value="Bayar Saat Pengambilan"
-                                        {{ ($item->servis->status_pembayaran ?? '') === 'Bayar Saat Pengambilan' ? 'selected' : '' }}>
+                                    <option value="Bayar Saat Pengambilan" {{ ($srv->status_pembayaran ?? '') === 'Bayar Saat Pengambilan' ? 'selected' : '' }}>
                                         Bayar Saat Pengambilan
                                     </option>
-                                    <option value="Lunas"
-                                        {{ ($item->servis->status_pembayaran ?? '') === 'Lunas' ? 'selected' : '' }}>
+                                    <option value="Lunas" {{ ($srv->status_pembayaran ?? '') === 'Lunas' ? 'selected' : '' }}>
                                         Lunas
                                     </option>
                                 </select>
                             </div>
                         </div>
-                        <div class="modal-footer">
-                            <button type="button" class="btn btn-outline-secondary btn-sm"
-                                data-bs-dismiss="modal">Batal</button>
-                            <button type="submit" class="btn btn-sm text-white"
-                                style="background-color: #14B8A6; border-color: #14B8A6;">
-                                <i class="bi bi-save me-1"></i> Simpan Perubahan
+                        <div class="modal-footer d-flex justify-content-between align-items-center">
+                            <button type="submit" form="formKeluarkan{{ $item->id }}"
+                                class="btn btn-outline-danger btn-sm">
+                                <i class="bi bi-x-circle me-1"></i> Keluarkan dari Prioritas
                             </button>
+
+                            <div class="d-flex gap-2">
+                                <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Batal</button>
+                                <button type="submit" class="btn btn-sm text-white"
+                                    style="background-color: #14B8A6; border-color: #14B8A6;">
+                                    Simpan & Pindahkan ke Servis
+                                </button>
+                            </div>
                         </div>
                     </form>
                 </div>

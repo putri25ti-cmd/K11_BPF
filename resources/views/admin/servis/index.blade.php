@@ -92,8 +92,7 @@
                                             <td class="text-nowrap">
                                                 <div class="fw-semibold">{{ $srv->pelanggan->user->name ?? '-' }}</div>
                                                 <div class="text-muted small">
-                                                    <i
-                                                        class="bi bi-telephone me-1"></i>{{ $srv->pelanggan->nomor_hp ?? '-' }}
+                                                    <i class="bi bi-telephone me-1"></i>{{ $srv->pelanggan->nomor_hp ?? '-' }}
                                                 </div>
                                             </td>
                                             <td style="max-width: 260px; word-break: break-word;">
@@ -106,7 +105,7 @@
                                                 <select name="status_prioritas" form="form-terima-{{ $srv->id }}"
                                                     onchange="ubahWarnaPrioritas(this)"
                                                     class="form-select form-select-sm fw-semibold border-secondary-subtle text-dark bg-white"
-                                                    style="width: 155px; border-radius: 8px;">
+                                                    style="width: 155px; border-radius: 8px;" required>
                                                     <option value="" disabled selected>Pilih Prioritas...</option>
                                                     <option value="Prioritas Tinggi">Prioritas Tinggi</option>
                                                     <option value="Prioritas Rendah">Prioritas Rendah</option>
@@ -264,11 +263,11 @@
                                 <label class="form-label fw-semibold">Status Servis</label>
                                 <select name="status_servis" class="form-select" required>
                                     <option value="Sedang Dikerjakan"
-                                        {{ ($servis->status_servis ?? '') === 'Sedang Dikerjakan' ? 'selected' : '' }}>
+                                        {{ ($srv->status_servis ?? '') === 'Sedang Dikerjakan' ? 'selected' : '' }}>
                                         Sedang Dikerjakan
                                     </option>
                                     <option value="Siap Diambil"
-                                        {{ ($servis->status_servis ?? '') === 'Siap Diambil' ? 'selected' : '' }}>
+                                        {{ ($srv->status_servis ?? '') === 'Siap Diambil' ? 'selected' : '' }}>
                                         Siap Diambil
                                     </option>
                                 </select>

@@ -2,17 +2,31 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
 
 class Servis extends Model
 {
     use HasFactory;
 
-    protected $table = 'servis'; // Sesuaikan dengan nama tabel di database kamu
-    protected $guarded = ['id'];
+    protected $table = 'servis';
 
-    // Relasi: 1 data servis dimiliki oleh 1 pelanggan
+    protected $fillable = [
+        'pelanggan_id',
+        'nomor_tiket',
+        'keluhan_kerusakan',
+        'status_servis',
+        'total_biaya',
+        'status_konfirmasi_biaya',
+        'catatan_biaya',
+        'status_pembayaran',
+        'metode_pembayaran',
+    ];
+
+    protected $casts = [
+        'total_biaya' => 'decimal:2',
+    ];
+
     public function pelanggan()
     {
         return $this->belongsTo(Pelanggan::class, 'pelanggan_id');
@@ -20,6 +34,6 @@ class Servis extends Model
 
     public function antreanPrioritas()
     {
-    return $this->hasOne(AntreanPrioritas::class, 'servis_id');
+        return $this->hasOne(AntreanPrioritas::class, 'servis_id');
     }
 }
