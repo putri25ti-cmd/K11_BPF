@@ -1,7 +1,4 @@
-/**
- * 1. FUNGSI TOGGLE MENU HP (MOBILE)
- * Memunculkan dan menyembunyikan menu dengan efek transisi (smooth).
- */
+
 document.addEventListener('DOMContentLoaded', () => {
     const mobileMenuBtn = document.getElementById('mobile-menu-btn');
     const mobileMenu = document.getElementById('mobile-menu');
@@ -33,3 +30,11 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 });
+
+// ==========================================
+// UNTUK HALAMAN HOME: Redirect ke Booking
+// ==========================================
+function bookProduct(productName) {
+    window.location.href = "/booking?produk=" + encodeURIComponent(productName);
+}
+

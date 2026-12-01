@@ -75,7 +75,8 @@ class AuthController extends Controller
         $request->validate([
             'name' => 'required|string|max:100',
             'email' => 'required|email|unique:users,email',
-            'password' => 'required|min:8|confirmed', // 'confirmed' akan otomatis mengecek input 'password_confirmation'
+            'password' => 'required|min:8|confirmed',
+            'nomor_hp' => 'required|string|max:20', // 'confirmed' akan otomatis mengecek input 'password_confirmation'
         ]);
 
         // Simpan akun baru ke tabel users dengan role default pelanggan
