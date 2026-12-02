@@ -41,9 +41,12 @@ class AntreanPrioritasController extends Controller
         DB::transaction(function () use ($servisId, $statusPrioritas) {
             $servis = Servis::findOrFail($servisId);
 
-            $servis->update([
-                'status_servis' => 'Antre Prioritas',
-            ]);
+            // Gunakan nilai status_servis yang valid di enum tabel servis ('Sedang Dikerjakan')
+            if (Schema::hasColumn('servis', 'status_servis')) {
+                $servis->update([
+                    'status_servis' => 'Sedang Dikerjakan',
+                ]);
+            }
 
             if ($statusPrioritas === 'Prioritas Tinggi') {
                 AntreanPrioritas::whereIn('status_prioritas', ['Prioritas Tinggi', 'Prioritas Rendah'])
@@ -120,14 +123,16 @@ class AntreanPrioritasController extends Controller
 
     public function tolak(Request $request, $servisId)
     {
-        $servis = Servis::findOrFail($servisId);
+        $servis = Servis::findOrFail($id ?? $servisId);
 
         DB::transaction(function () use ($servis) {
             AntreanPrioritas::where('servis_id', $servis->id)->delete();
 
-            $servis->update([
-                'status_servis' => 'Ditolak',
-            ]);
+            if (Schema::hasColumn('servis', 'status_servis')) {
+                $servis->update([
+                    'status_servis' => 'Ditolak',
+                ]);
+            }
 
             $this->rapikanUrutanAntrean();
         });
@@ -139,7 +144,7 @@ class AntreanPrioritasController extends Controller
     public function selesai(Request $request, $id)
     {
         $request->validate([
-            'status_servis' => 'required|in:Sedang Dikerjakan,Siap Diambil,Selesai',
+            'status_servis' => 'required|in:Sedang Dikerjakan,Siap Diambil',
             'total_biaya' => 'required|numeric|min:0',
             'status_pembayaran' => 'required|in:Belum Lunas,Bayar Saat Pengambilan,Lunas',
         ]);
@@ -170,7 +175,7 @@ class AntreanPrioritasController extends Controller
                 $prioritas->servis->update($servisUpdate);
             }
 
-            if (in_array($request->status_servis, ['Siap Diambil', 'Selesai'])) {
+            if (in_array($request->status_servis, ['Siap Diambil', 'Sedang Dikerjakan'])) {
                 $prioritas->update([
                     'status_prioritas' => 'Selesai',
                 ]);
@@ -188,7 +193,7 @@ class AntreanPrioritasController extends Controller
         $prioritas = AntreanPrioritas::with('servis')->findOrFail($id);
 
         DB::transaction(function () use ($prioritas) {
-            if ($prioritas->servis && in_array($prioritas->servis->status_servis, ['Antre Prioritas', 'Sedang Dikerjakan'])) {
+            if ($prioritas->servis && Schema::hasColumn('servis', 'status_servis')) {
                 $prioritas->servis->update([
                     'status_servis' => 'Menunggu Konfirmasi',
                 ]);
