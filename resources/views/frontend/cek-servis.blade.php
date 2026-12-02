@@ -227,19 +227,24 @@
 
                 <form id="form-pengajuan-servis" action="{{ route('cek-servis.store') }}" method="POST" class="p-6 space-y-4">
                     @csrf
+                    @php
+                        $pelangganAkun = \App\Models\Pelanggan::where('user_id', Auth::id())->first();
+                        $namaAkun = Auth::user()->name ?? Auth::user()->nama ?? '';
+                        $noHpAkun = $pelangganAkun->nomor_hp ?? Auth::user()->nomor_hp ?? Auth::user()->no_wa ?? '';
+                    @endphp
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
                             <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Nama Pelanggan *</label>
                             <input type="text" name="nama_pelanggan" id="form-nama"
-                                value="{{ old('nama_pelanggan', Auth::user()->name ?? '') }}" required
-                                placeholder="Contoh: Budi Santoso"
-                                class="w-full px-3.5 py-2.5 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary">
+                                value="{{ $namaAkun }}" readonly required
+                                class="w-full px-3.5 py-2.5 border border-slate-200 rounded-lg text-sm bg-slate-100 text-slate-600 cursor-not-allowed focus:outline-none">
                         </div>
                         <div>
                             <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">No. WhatsApp *</label>
-                            <input type="tel" name="no_wa" id="form-wa" value="{{ old('no_wa') }}" required
+                            <input type="tel" name="no_wa" id="form-wa"
+                                value="{{ $noHpAkun }}" {{ $noHpAkun !== '' ? 'readonly' : '' }} required
                                 placeholder="Contoh: 08123456789"
-                                class="w-full px-3.5 py-2.5 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary">
+                                class="w-full px-3.5 py-2.5 border border-slate-200 rounded-lg text-sm {{ $noHpAkun !== '' ? 'bg-slate-100 text-slate-600 cursor-not-allowed focus:outline-none' : 'focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary' }}">
                         </div>
                     </div>
 

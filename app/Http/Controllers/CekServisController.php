@@ -152,17 +152,39 @@ class CekServisController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'nama_pelanggan' => 'required|string|max:120',
-            'no_wa'          => 'required|string|max:30',
+            'nama_pelanggan' => 'nullable|string|max:120',
+            'no_wa'          => 'nullable|string|max:30',
             'perangkat'      => 'required|string|max:120',
             'kategori'       => 'required|string|max:100',
             'keluhan'        => 'required|string',
         ]);
 
-        $namaInput = trim($validated['nama_pelanggan']);
-        $noWaInput = trim($validated['no_wa']);
+        if (Auth::check()) {
+            $authUser = Auth::user();
+            $pelanggan = Pelanggan::where('user_id', $authUser->id)->first();
 
-        [$pelangganId, $dipakaiAkunLogin] = $this->resolvePelangganId($namaInput, $noWaInput);
+            $namaInput = trim((string) ($authUser->name ?? $authUser->nama ?? $validated['nama_pelanggan'] ?? 'Pelanggan'));
+            $noWaInput = trim((string) ($pelanggan->nomor_hp ?? $authUser->nomor_hp ?? $authUser->no_wa ?? $validated['no_wa'] ?? '-'));
+
+            if (!$pelanggan) {
+                $pelangganColumns = Schema::getColumnListing('pelanggan');
+                $pelangganData = [
+                    'user_id'  => $authUser->id,
+                    'nomor_hp' => $noWaInput !== '' ? $noWaInput : '-',
+                ];
+                if (in_array('status', $pelangganColumns, true)) {
+                    $pelangganData['status'] = 'Aktif';
+                }
+                $pelanggan = Pelanggan::create($pelangganData);
+            }
+
+            $pelangganId = $pelanggan->id;
+            $dipakaiAkunLogin = true;
+        } else {
+            $namaInput = trim((string) ($validated['nama_pelanggan'] ?? ''));
+            $noWaInput = trim((string) ($validated['no_wa'] ?? ''));
+            [$pelangganId, $dipakaiAkunLogin] = $this->resolvePelangganId($namaInput, $noWaInput);
+        }
 
         do {
             $nomorTiket = 'TIKET-' . now()->format('Ymd') . '-' . strtoupper(Str::random(4));
