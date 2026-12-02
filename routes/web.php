@@ -8,13 +8,10 @@ use App\Http\Controllers\ProdukController;
 use App\Http\Controllers\PesananController;
 use App\Http\Controllers\ServisController;
 use App\Http\Controllers\AntreanPrioritasController;
-<<<<<<< HEAD
 use App\Http\Controllers\CekServisController;
-=======
 use App\Http\Controllers\BookingController;
 use App\Models\Produk; // Pastikan ini ada di bagian atas file
 use Illuminate\Http\Request;
->>>>>>> 9084ea04bb5fced46aa744503bf02e1721a95dee
 
 // ==========================================================
 // 1. AREA FRONTEND & TAMU
