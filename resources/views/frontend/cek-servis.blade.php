@@ -3,10 +3,6 @@
 @section('content')
     @php
         $loginUrl = \Illuminate\Support\Facades\Route::has('login') ? route('login') : url('/login');
-        $prioritasRendahList = $antreanPrioritasRendah ?? collect();
-        $adaPrioritasRendah = isset($adaPrioritasRendah)
-            ? (bool) $adaPrioritasRendah
-            : (is_countable($prioritasRendahList) ? count($prioritasRendahList) > 0 : false);
     @endphp
 
     <!-- ================= MAIN CONTENT ================= -->
@@ -121,21 +117,6 @@
                         </button>
                     </form>
 
-                    <!-- Alert Banner: Hanya Tampil Jika Login & Memang Ada Antrean Prioritas Rendah yang Terselip -->
-                    @auth
-                        @if ($adaPrioritasRendah)
-                            <div class="mt-5 bg-[#fef3c7] border-l-4 border-warning p-4 rounded-r-lg flex items-start gap-3">
-                                <i class="ph-fill ph-warning-circle text-warning text-2xl flex-shrink-0"></i>
-                                <div>
-                                    <h4 class="text-[#92400e] font-semibold text-sm">Pemberitahuan Antrean</h4>
-                                    <p class="text-[#b45309] text-sm mt-0.5">
-                                        Terdapat antrean tambahan yang masuk ke jalur servis, estimasi giliran antrean dapat bergeser.
-                                    </p>
-                                </div>
-                            </div>
-                        @endif
-                    @endauth
-
                     <!-- Hasil Detail Pengecekan -->
                     <div id="hasil-servis" class="hidden mt-6 pt-6 border-t border-slate-200">
                         <div class="flex flex-wrap justify-between items-start gap-2 mb-4">
@@ -150,7 +131,16 @@
                             </span>
                         </div>
 
-                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm mb-6">
+                        <!-- Pemberitahuan Antrean Khusus Per Tiket -->
+                        <div id="res-info-antrean" class="hidden mb-4 p-3.5 rounded-xl border-l-4 flex items-start gap-3 text-sm">
+                            <i id="res-info-antrean-icon" class="ph-fill ph-warning-circle text-xl flex-shrink-0 mt-0.5"></i>
+                            <div>
+                                <h4 id="res-info-antrean-judul" class="font-semibold text-sm">Pemberitahuan Antrean</h4>
+                                <p id="res-info-antrean-teks" class="text-xs sm:text-sm mt-0.5"></p>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-sm mb-6">
                             <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200">
                                 <span class="text-slate-400 block text-xs">Perangkat & Keluhan</span>
                                 <span id="res-device" class="font-semibold text-slate-800 mt-0.5 block">-</span>
@@ -166,6 +156,10 @@
                                     <span id="res-biaya" class="font-semibold text-slate-800 block">-</span>
                                 </div>
                                 <div id="res-konfirmasi-aksi" class="mt-2"></div>
+                            </div>
+                            <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                                <span class="text-slate-400 block text-xs">Total Biaya</span>
+                                <span id="res-total-biaya" class="font-bold text-emerald-700 text-base mt-0.5 block">-</span>
                             </div>
                         </div>
 
@@ -198,6 +192,7 @@
                                     <th class="py-4 px-5 whitespace-nowrap">Tanggal Pengajuan</th>
                                     <th class="py-4 px-5">Perangkat & Keluhan</th>
                                     <th class="py-4 px-5 whitespace-nowrap">Estimasi Biaya</th>
+                                    <th class="py-4 px-5 whitespace-nowrap">Total Biaya</th>
                                     <th class="py-4 px-5 whitespace-nowrap">Status</th>
                                     <th class="py-4 px-5 text-right whitespace-nowrap">Aksi</th>
                                 </tr>
@@ -314,6 +309,17 @@
             }
         });
 
+        function formatTotalBiayaTampil(item) {
+            const rawTotal = item.total_biaya ?? item.totalBiaya ?? null;
+            if (rawTotal !== null && rawTotal !== undefined && rawTotal !== '') {
+                const angka = Number(String(rawTotal).replace(/[^\d.-]/g, ''));
+                if (!Number.isNaN(angka) && angka > 0) {
+                    return 'Rp ' + Math.round(angka).toLocaleString('id-ID');
+                }
+            }
+            return '-';
+        }
+
         function pisahkanCatatanDanBiaya(item) {
             const rawCatatan = item.catatan_biaya || '';
             let catatanKomponen = '';
@@ -341,16 +347,59 @@
             };
         }
 
+        function ambilNominalEstimasi(item) {
+            const { biayaTampil } = pisahkanCatatanDanBiaya(item);
+            if (!biayaTampil || biayaTampil === '-' || biayaTampil === 'Menunggu Diagnosa') {
+                return 0;
+            }
+
+            const bersih = String(biayaTampil).replace(/\./g, '').trim();
+            if (bersih === '0') {
+                return 0;
+            }
+
+            const cocokAngka = bersih.match(/\d+/g);
+            if (!cocokAngka || !cocokAngka.length) {
+                return 0;
+            }
+
+            const daftarAngka = cocokAngka.map(n => Number(n)).filter(n => !Number.isNaN(n));
+            return daftarAngka.length ? Math.max(...daftarAngka) : 0;
+        }
+
+        function ambilNominalBiaya(item) {
+            const estimasiAngka = ambilNominalEstimasi(item);
+            if (estimasiAngka > 0) {
+                return estimasiAngka;
+            }
+
+            const { biayaTampil } = pisahkanCatatanDanBiaya(item);
+            if (String(biayaTampil).trim() === '0') {
+                return 0;
+            }
+
+            const rawTotal = item.total_biaya ?? item.totalBiaya ?? null;
+            if (rawTotal !== null && rawTotal !== undefined && rawTotal !== '') {
+                const angkaTotal = Number(String(rawTotal).replace(/[^\d.-]/g, ''));
+                if (!Number.isNaN(angkaTotal) && angkaTotal > 0) {
+                    return angkaTotal;
+                }
+            }
+
+            return 0;
+        }
+
         function renderKonfirmasiBiayaHtml(item) {
             const statusKonf = item.status_konfirmasi_biaya || null;
             const { catatanKomponen, biayaTampil } = pisahkanCatatanDanBiaya(item);
+            const nominalBiaya = ambilNominalBiaya(item);
 
             const catatanAtasHtml = catatanKomponen
                 ? `<div class="text-xs text-slate-500 mb-0.5 whitespace-normal max-w-[220px]">${catatanKomponen}</div>`
                 : '';
 
             let aksiHtml = '';
-            if (statusKonf === 'Menunggu Konfirmasi' && item.id) {
+            if (statusKonf === 'Menunggu Konfirmasi' && item.id && nominalBiaya > 0) {
                 const actionSetuju = setujuUrlTemplate.replace('__ID__', item.id);
                 const actionTolak = tolakUrlTemplate.replace('__ID__', item.id);
 
@@ -382,6 +431,14 @@
             `;
         }
 
+        function renderTotalBiayaKolomHtml(item) {
+            const totalTampil = formatTotalBiayaTampil(item);
+            if (totalTampil !== '-') {
+                return `<span class="font-bold text-emerald-700">${totalTampil}</span>`;
+            }
+            return `<span class="text-slate-400">-</span>`;
+        }
+
         function renderStatusKolomHtml(item) {
             const statusKonf = item.status_konfirmasi_biaya || null;
             const isDitolak = item.status === 'Ditolak' || statusKonf === 'Ditolak';
@@ -399,22 +456,10 @@
                 inlineStyle = 'style="background-color: #e2e8f0; color: #334155;"';
             }
 
-            let statusKonfBadge = '';
-            if (!isMenungguKonf && !isDitolak && statusKonf === 'Disetujui') {
-                statusKonfBadge = `
-                    <div class="mt-1">
-                        <span class="inline-block px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-700 text-[11px] font-semibold">
-                            Biaya disetujui
-                        </span>
-                    </div>
-                `;
-            }
-
             return `
                 <span ${inlineStyle} class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold ${badgeClass}">
                     <span class="w-1.5 h-1.5 rounded-full ${dotClass}"></span> ${statusLabel}
                 </span>
-                ${statusKonfBadge}
             `;
         }
 
@@ -424,7 +469,7 @@
             if (!daftarServis.length) {
                 tbody.innerHTML = `
                     <tr>
-                        <td colspan="6" class="py-6 px-5 text-center text-slate-500">
+                        <td colspan="7" class="py-6 px-5 text-center text-slate-500">
                             Belum ada data pengajuan servis yang tercatat.
                         </td>
                     </tr>
@@ -444,6 +489,9 @@
                     </td>
                     <td class="py-4 px-5 whitespace-nowrap">
                         ${renderKonfirmasiBiayaHtml(item)}
+                    </td>
+                    <td class="py-4 px-5 whitespace-nowrap">
+                        ${renderTotalBiayaKolomHtml(item)}
                     </td>
                     <td class="py-4 px-5 whitespace-nowrap">
                         ${renderStatusKolomHtml(item)}
@@ -487,16 +535,16 @@
             });
         }
 
-        // Urutan dari bawah ke atas (tahap awal di bawah, tahap terbaru naik di atas)
-        // dan tidak menghapus tahap sebelumnya ketika status/konfirmasi berubah.
         function renderTimelineProgres(data, isDitolak, isMenungguKonf) {
             const timelineEl = document.getElementById('res-timeline');
             if (!timelineEl) return;
 
             const { catatanKomponen, biayaTampil } = pisahkanCatatanDanBiaya(data);
+            const nominalEstimasi = ambilNominalEstimasi(data);
             const adaInfoBiaya = Boolean(
                 catatanKomponen ||
-                (biayaTampil && biayaTampil !== '-' && biayaTampil !== 'Menunggu Diagnosa')
+                (biayaTampil && biayaTampil !== '-' && biayaTampil !== '0' && biayaTampil !== 'Menunggu Diagnosa') ||
+                formatTotalBiayaTampil(data) !== '-'
             );
 
             const chronologicalSteps = [
@@ -525,10 +573,9 @@
             }
 
             const pernahMenungguKonfirmasi =
-                isMenungguKonf ||
-                data.status_konfirmasi_biaya === 'Disetujui' ||
-                isDitolak ||
-                adaInfoBiaya;
+                (isMenungguKonf && nominalEstimasi > 0) ||
+                (data.status_konfirmasi_biaya === 'Disetujui' && nominalEstimasi > 0) ||
+                isDitolak;
 
             if (pernahMenungguKonfirmasi) {
                 chronologicalSteps.push({
@@ -543,7 +590,7 @@
                     chronologicalSteps.push({
                         dotClass: 'bg-emerald-500',
                         title: 'Biaya Disetujui',
-                        desc: 'Konfirmasi biaya telah disetujui; teknisi melanjutkan pengerjaan perangkat.'
+                        desc: 'Konfirmasi biaya telah disetujui, teknisi melanjutkan pengerjaan perangkat.'
                     });
                 }
 
@@ -551,7 +598,7 @@
                     chronologicalSteps.push({
                         dotClass: 'bg-red-500',
                         title: 'Ditolak',
-                        desc: 'Konfirmasi biaya ditolak; proses servis dihentikan.'
+                        desc: 'Konfirmasi biaya ditolak, proses servis dihentikan.'
                     });
                 }
 
@@ -559,7 +606,7 @@
                     chronologicalSteps.push({
                         dotClass: 'bg-sky-500',
                         title: 'Siap Diambil',
-                        desc: 'Perbaikan telah selesai; perangkat sudah siap diambil di toko.'
+                        desc: 'Perbaikan telah selesai, perangkat sudah siap diambil di toko.'
                     });
                 }
 
@@ -592,7 +639,9 @@
                 device: ditemukan.perangkat + ' - ' + ditemukan.keluhan,
                 tanggal: ditemukan.tanggal,
                 status: ditemukan.status,
+                status_prioritas: ditemukan.status_prioritas || null,
                 biaya: ditemukan.biaya,
+                total_biaya: ditemukan.total_biaya ?? ditemukan.totalBiaya ?? null,
                 catatan_biaya: ditemukan.catatan_biaya || '',
                 status_konfirmasi_biaya: ditemukan.status_konfirmasi_biaya || null,
                 keterangan: ditemukan.keterangan,
@@ -603,7 +652,9 @@
                 device: 'Perangkat Tidak Ditemukan (' + kode + ')',
                 tanggal: '-',
                 status: 'Nota Tidak Terdaftar',
+                status_prioritas: null,
                 biaya: '-',
+                total_biaya: null,
                 catatan_biaya: '',
                 status_konfirmasi_biaya: null,
                 keterangan: 'Pastikan nomor nota yang Anda masukkan sudah benar.',
@@ -612,16 +663,41 @@
             };
 
             const { catatanKomponen, biayaTampil } = pisahkanCatatanDanBiaya(data);
+            const totalBiayaTampil = formatTotalBiayaTampil(data);
+            const nominalBiayaDetail = ambilNominalBiaya(data);
             const isDitolak = data.status === 'Ditolak' || data.status_konfirmasi_biaya === 'Ditolak';
             const isMenungguKonf = !isDitolak && data.status_konfirmasi_biaya === 'Menunggu Konfirmasi';
             const statusTampil = isDitolak ? 'Ditolak' : (isMenungguKonf ? 'Menunggu Konfirmasi' : data.status);
+
+            const infoAntreanBox = document.getElementById('res-info-antrean');
+            const infoAntreanIcon = document.getElementById('res-info-antrean-icon');
+            const infoAntreanJudul = document.getElementById('res-info-antrean-judul');
+            const infoAntreanTeks = document.getElementById('res-info-antrean-teks');
+            const sudahBerakhir = data.status === 'Selesai' || data.status === 'Ditolak' || isDitolak;
+
+            if (!sudahBerakhir && data.status_prioritas === 'Prioritas Rendah') {
+                infoAntreanBox.className = 'mb-4 p-3.5 rounded-xl bg-amber-50 border-l-4 border-amber-500 text-amber-900 flex items-start gap-3 text-sm';
+                infoAntreanIcon.className = 'ph-fill ph-warning-circle text-amber-600 text-xl flex-shrink-0 mt-0.5';
+                infoAntreanJudul.textContent = 'Pemberitahuan Antrean';
+                infoAntreanTeks.textContent = 'Giliran pengerjaan unit ini dapat bergeser karena terdapat antrean prioritas pada jalur servis.';
+                infoAntreanBox.classList.remove('hidden');
+            } else if (!sudahBerakhir && data.status_prioritas === 'Prioritas Tinggi') {
+                infoAntreanBox.className = 'mb-4 p-3.5 rounded-xl bg-teal-50 border-l-4 border-teal-500 text-teal-900 flex items-start gap-3 text-sm';
+                infoAntreanIcon.className = 'ph-fill ph-lightning text-teal-600 text-xl flex-shrink-0 mt-0.5';
+                infoAntreanJudul.textContent = 'Status Jalur Prioritas';
+                infoAntreanTeks.textContent = 'Unit ini tercatat pada jalur antrean prioritas sehingga prosesnya mengikuti urutan prioritas yang berlaku.';
+                infoAntreanBox.classList.remove('hidden');
+            } else {
+                infoAntreanBox.classList.add('hidden');
+            }
 
             document.getElementById('res-nota').textContent = kode;
             document.getElementById('res-device').textContent = data.device;
             document.getElementById('res-tanggal').textContent = data.tanggal;
             document.getElementById('res-catatan-biaya').textContent = catatanKomponen;
             document.getElementById('res-biaya').textContent = biayaTampil;
-            document.getElementById('res-konfirmasi-aksi').innerHTML = isMenungguKonf && data.id
+            document.getElementById('res-total-biaya').textContent = totalBiayaTampil;
+            document.getElementById('res-konfirmasi-aksi').innerHTML = (isMenungguKonf && data.id && nominalBiayaDetail > 0)
                 ? `
                     <div class="flex flex-wrap gap-1.5">
                         <form action="${setujuUrlTemplate.replace('__ID__', data.id)}" method="POST" class="inline">

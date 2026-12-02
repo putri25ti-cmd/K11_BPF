@@ -20,6 +20,17 @@ class CekServisController extends Controller
         $notaTamu = session('riwayat_nota_tamu', []);
         $cariNota = trim((string) $request->query('nota', $request->query('search', '')));
 
+        $prioritasMap = [];
+        foreach (['antrean_prioritas', 'antrian_prioritas', 'prioritas_servis'] as $tabel) {
+            if (Schema::hasTable($tabel) && Schema::hasColumn($tabel, 'servis_id') && Schema::hasColumn($tabel, 'status_prioritas')) {
+                $prioritasMap = DB::table($tabel)
+                    ->whereIn('status_prioritas', ['Prioritas Tinggi', 'Prioritas Rendah'])
+                    ->pluck('status_prioritas', 'servis_id')
+                    ->toArray();
+                break;
+            }
+        }
+
         $query = Servis::latest();
 
         if (Auth::check()) {
@@ -56,7 +67,7 @@ class CekServisController extends Controller
             $servisList = collect();
         }
 
-        $riwayatServis = $servisList->map(function ($item) use ($perangkatMap) {
+        $riwayatServis = $servisList->map(function ($item) use ($perangkatMap, $prioritasMap) {
             $biayaAngka = (float) ($item->total_biaya ?? 0);
             $statusKonfirmasi = $item->status_konfirmasi_biaya ?? null;
             $catatanBiaya = $item->catatan_biaya ?? null;
@@ -124,7 +135,9 @@ class CekServisController extends Controller
                 'keluhan'                 => $keluhan,
                 'tanggal'                 => optional($item->created_at)->format('d M Y') ?? '-',
                 'status'                  => $status,
+                'status_prioritas'        => $prioritasMap[$item->id] ?? null,
                 'biaya'                   => $biayaFormat,
+                'total_biaya'             => $biayaAngka > 0 ? $biayaAngka : null,
                 'status_konfirmasi_biaya' => $statusKonfirmasi,
                 'catatan_biaya'           => $catatanBiaya,
                 'keterangan'              => $style['keterangan'],
@@ -133,20 +146,7 @@ class CekServisController extends Controller
             ];
         })->values();
 
-        $adaPrioritasRendah = $this->cekAdaPrioritasRendah();
-
-        return view('frontend.cek-servis', compact('riwayatServis', 'adaPrioritasRendah'));
-    }
-
-    private function cekAdaPrioritasRendah(): bool
-    {
-        foreach (['antrean_prioritas', 'antrian_prioritas', 'prioritas_servis'] as $tabel) {
-            if (Schema::hasTable($tabel) && Schema::hasColumn($tabel, 'status_prioritas')) {
-                return DB::table($tabel)->where('status_prioritas', 'Prioritas Rendah')->exists();
-            }
-        }
-
-        return false;
+        return view('frontend.cek-servis', compact('riwayatServis'));
     }
 
     public function store(Request $request)
@@ -248,10 +248,6 @@ class CekServisController extends Controller
             ->with('info', 'Estimasi biaya ditolak dan pengajuan servis ' . ($servis->nomor_tiket ?? ('SRV-' . $servis->id)) . ' ditandai Ditolak.');
     }
 
-    /**
-     * Mengembalikan [pelanggan_id, apakahMemakaiAkunLogin].
-     * Nama akun user yang sedang login tidak ditimpa jika form diisi nama lain.
-     */
     private function resolvePelangganId(string $nama, string $noWa): array
     {
         $pelangganColumns = Schema::getColumnListing('pelanggan');
@@ -282,7 +278,6 @@ class CekServisController extends Controller
             }
         }
 
-        // Buat data user & pelanggan baru khusus untuk nama yang diinput agar nama akun login tidak berubah
         $userData = [];
         if ($namaCol) {
             $userData[$namaCol] = $nama;

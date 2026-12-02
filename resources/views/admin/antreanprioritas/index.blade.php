@@ -65,6 +65,7 @@
                                     <th>Keluhan Kerusakan</th>
                                     <th class="text-nowrap">Tingkat Prioritas</th>
                                     <th class="text-nowrap">Estimasi Biaya</th>
+                                    <th class="text-nowrap">Total Biaya</th>
                                     <th class="text-nowrap">Status</th>
                                     <th class="text-end text-nowrap">Aksi</th>
                                 </tr>
@@ -115,12 +116,15 @@
                                                 </div>
                                             @endif
 
-                                            @if ($biaya > 0 && $statusKonf === 'Disetujui')
-                                                <div class="fw-semibold">Rp {{ number_format($biaya, 0, ',', '.') }}</div>
-                                            @elseif ($statusKonf === 'Menunggu Konfirmasi' && $rentangTeks !== '')
+                                            @if ($rentangTeks !== '')
                                                 <div class="fw-semibold">{{ $rentangTeks }}</div>
-                                            @elseif ($biaya > 0)
-                                                <div class="fw-semibold">Rp {{ number_format($biaya, 0, ',', '.') }}</div>
+                                            @else
+                                                <div class="text-muted">0</div>
+                                            @endif
+                                        </td>
+                                        <td class="text-nowrap">
+                                            @if ($biaya > 0)
+                                                <div class="fw-bold text-success">Rp {{ number_format($biaya, 0, ',', '.') }}</div>
                                             @else
                                                 <div class="text-muted">-</div>
                                             @endif
@@ -155,7 +159,7 @@
                                     </tr>
                                 @empty
                                     <tr>
-                                        <td colspan="8" class="text-center py-4 text-muted">
+                                        <td colspan="9" class="text-center py-4 text-muted">
                                             Tidak ada tiket dalam antrean prioritas.
                                         </td>
                                     </tr>
@@ -182,7 +186,6 @@
             }
         @endphp
 
-        {{-- Form Keluarkan ditaruh terpisah agar tidak bersarang di dalam form modal --}}
         <form id="formKeluarkan{{ $item->id }}"
             action="{{ route('antrean-prioritas.destroy', $item->id) }}"
             method="POST"
@@ -206,11 +209,18 @@
                         </div>
                         <div class="modal-body">
                             <div class="mb-3">
-                                <label class="form-label fw-semibold">Estimasi Biaya (Rp)</label>
-                                <input type="text" name="estimasi_biaya" class="form-control" maxlength="100"
-                                    value="{{ trim($modalRentang) !== '' ? trim($modalRentang) : (($srv->total_biaya ?? 0) > 0 ? number_format($srv->total_biaya, 0, ',', '.') : '') }}"
-                                    placeholder="Contoh: 500.000 - 800.000 atau 250.000" required>
-                                <div class="form-text">Boleh satu nominal atau rentang pakai tanda hubung (-).</div>
+                                <label class="form-label fw-semibold">Estimasi Biaya (Rp) *</label>
+                                <input type="text" name="estimasi_biaya" class="form-control" maxlength="100" required
+                                    value="{{ trim($modalRentang) !== '' ? trim($modalRentang) : '0' }}"
+                                    placeholder="Contoh: 500.000 - 800.000, 250.000, atau 0">
+                                <div class="form-text">Wajib diisi. Jika tidak ada biaya, tulis <strong>0</strong>. Boleh satu nominal atau rentang pakai tanda hubung (-).</div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold">Total Biaya (Rp)</label>
+                                <input type="text" name="total_biaya" class="form-control input-rupiah" inputmode="numeric"
+                                    value="{{ ($srv->total_biaya ?? 0) > 0 ? number_format((float) $srv->total_biaya, 0, ',', '.') : '' }}"
+                                    placeholder="Contoh: 900.000 atau 900.000.000">
+                                <div class="form-text">Boleh ketik angka biasa atau pakai titik ribuan. Jika dikosongkan, otomatis diambil dari angka tertinggi Estimasi Biaya.</div>
                             </div>
                             <div class="mb-2">
                                 <label class="form-label fw-semibold">Catatan Tambahan Komponen (Opsional)</label>
@@ -260,8 +270,8 @@
                             </div>
                             <div class="mb-3">
                                 <label class="form-label fw-semibold">Total Biaya (Rp)</label>
-                                <input type="number" name="total_biaya" class="form-control" min="0" step="any"
-                                    value="{{ $srv->total_biaya ?? 0 }}" required>
+                                <input type="text" name="total_biaya" class="form-control input-rupiah" inputmode="numeric"
+                                    value="{{ ($srv->total_biaya ?? 0) > 0 ? number_format((float) $srv->total_biaya, 0, ',', '.') : '0' }}" required>
                             </div>
                             <div class="mb-2">
                                 <label class="form-label fw-semibold">Status Pembayaran</label>
@@ -297,4 +307,27 @@
             </div>
         </div>
     @endforeach
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const formatRibuan = (val) => {
+                const digits = (val || '').replace(/\D+/g, '');
+                if (!digits) return '';
+                return digits.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+            };
+
+            document.querySelectorAll('.input-rupiah').forEach((input) => {
+                input.addEventListener('input', function () {
+                    this.value = formatRibuan(this.value);
+                });
+
+                const form = input.closest('form');
+                if (form) {
+                    form.addEventListener('submit', function () {
+                        input.value = (input.value || '').replace(/\D+/g, '');
+                    });
+                }
+            });
+        });
+    </script>
 @endsection

@@ -16,16 +16,10 @@ return new class extends Migration
             $table->foreignId('pelanggan_id')->constrained('pelanggan')->onDelete('cascade');
             $table->string('nomor_tiket')->unique();
             $table->text('keluhan_kerusakan');
-            $table->enum('status_servis', [
-                'Menunggu Konfirmasi',
-                'Silahkan Bawa HP',
-                'Ditolak/Penuh',
-                'Sedang Dikerjakan',
-                'Selesai/Siap Diambil'
-            ])->default('Menunggu Konfirmasi');
+            $table->string('status_servis', 50)->default('Menunggu Konfirmasi');
             $table->decimal('total_biaya', 10, 2)->nullable();
-            $table->enum('status_pembayaran', ['Belum Lunas', 'Lunas'])->default('Belum Lunas');
-            $table->enum('metode_pembayaran', ['Bayar di Tempat', 'Bayar di Awal'])->default('Bayar di Tempat');
+            $table->string('status_pembayaran', 50)->default('Belum Lunas');
+            $table->string('metode_pembayaran', 50)->default('Tunai');
             $table->timestamps();
         });
     }

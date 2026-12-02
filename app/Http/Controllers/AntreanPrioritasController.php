@@ -41,7 +41,6 @@ class AntreanPrioritasController extends Controller
         DB::transaction(function () use ($servisId, $statusPrioritas) {
             $servis = Servis::findOrFail($servisId);
 
-            // Gunakan nilai status_servis yang valid di enum tabel servis ('Sedang Dikerjakan')
             if (Schema::hasColumn('servis', 'status_servis')) {
                 $servis->update([
                     'status_servis' => 'Sedang Dikerjakan',
@@ -78,6 +77,7 @@ class AntreanPrioritasController extends Controller
     {
         $request->validate([
             'estimasi_biaya' => 'required|string|max:100',
+            'total_biaya'    => 'nullable|string|max:50',
             'catatan_biaya'  => 'nullable|string|max:255',
         ]);
 
@@ -88,42 +88,65 @@ class AntreanPrioritasController extends Controller
             return redirect()->back()->withErrors(['error' => 'Data servis tidak ditemukan.']);
         }
 
-        $estimasiTeks = trim($request->estimasi_biaya);
+        $estimasiTeks = trim((string) $request->input('estimasi_biaya', '0'));
+        if ($estimasiTeks === '') {
+            $estimasiTeks = '0';
+        }
 
-        // Ambil semua deretan angka (mengabaikan titik/spasi pemisah ribuan)
-        preg_match_all('/\d[\d\.]*/', $estimasiTeks, $matches);
-        $angkaList = collect($matches[0] ?? [])
-            ->map(fn($n) => (float) str_replace('.', '', $n))
+        $catatanTambahan = trim((string) $request->input('catatan_biaya', ''));
+        $totalBiayaBersih = preg_replace('/\D+/', '', (string) $request->input('total_biaya', ''));
+
+        preg_match_all('/\d+/', str_replace('.', '', $estimasiTeks), $matches);
+        $angkaEstimasiList = collect($matches[0] ?? [])
+            ->map(fn($n) => (float) $n)
             ->filter(fn($n) => $n >= 0);
+        $estimasiAngkaTertinggi = $angkaEstimasiList->isNotEmpty()
+            ? min((float) $angkaEstimasiList->max(), 9999999999999.99)
+            : 0;
 
-        // Ambil angka tertinggi jika berupa rentang (misal 500.000 - 800.000 -> 800000), atau 0 jika belum ada angka
-        $totalBiayaAngka = $angkaList->isNotEmpty() ? $angkaList->max() : 0;
+        if ($totalBiayaBersih !== '') {
+            $totalBiayaAngka = min((float) $totalBiayaBersih, 9999999999999.99);
+        } else {
+            $totalBiayaAngka = $estimasiAngkaTertinggi;
+        }
 
-        $catatanGabungan = $estimasiTeks;
-        if (!empty($request->catatan_biaya)) {
-            $catatanGabungan .= ' — ' . trim($request->catatan_biaya);
+        $catatanGabungan = '';
+        if ($catatanTambahan !== '' && $estimasiTeks !== '') {
+            $catatanGabungan = $catatanTambahan . '||' . $estimasiTeks;
+        } elseif ($catatanTambahan !== '') {
+            $catatanGabungan = $catatanTambahan;
+        } elseif ($estimasiTeks !== '') {
+            $catatanGabungan = $estimasiTeks;
         }
 
         $updateData = [
             'total_biaya' => $totalBiayaAngka,
         ];
 
+        // Jika estimasi 0, tidak perlu menunggu konfirmasi pelanggan (langsung Disetujui)
+        $statusKonfBaru = $estimasiAngkaTertinggi > 0 ? 'Menunggu Konfirmasi' : 'Disetujui';
+
         if (Schema::hasColumn('servis', 'status_konfirmasi_biaya')) {
-            $updateData['status_konfirmasi_biaya'] = 'Menunggu Konfirmasi';
+            $updateData['status_konfirmasi_biaya'] = $statusKonfBaru;
         }
         if (Schema::hasColumn('servis', 'catatan_biaya')) {
-            $updateData['catatan_biaya'] = mb_substr($catatanGabungan, 0, 255);
+            $updateData['catatan_biaya'] = $catatanGabungan !== ''
+                ? mb_substr($catatanGabungan, 0, 255)
+                : null;
         }
 
         $servis->update($updateData);
 
-        return redirect()->back()
-            ->with('success', 'Estimasi biaya tiket ' . $servis->nomor_tiket . ' dikirim (' . $estimasiTeks . ') dan menunggu konfirmasi pelanggan.');
+        $pesanSukses = $statusKonfBaru === 'Disetujui'
+            ? 'Estimasi biaya 0 disimpan (langsung Disetujui) untuk tiket ' . ($servis->nomor_tiket ?? ('SRV-' . $servis->id)) . '.'
+            : 'Estimasi & total biaya tiket ' . ($servis->nomor_tiket ?? ('SRV-' . $servis->id)) . ' berhasil disimpan.';
+
+        return redirect()->back()->with('success', $pesanSukses);
     }
 
     public function tolak(Request $request, $servisId)
     {
-        $servis = Servis::findOrFail($id ?? $servisId);
+        $servis = Servis::findOrFail($servisId);
 
         DB::transaction(function () use ($servis) {
             AntreanPrioritas::where('servis_id', $servis->id)->delete();
@@ -144,8 +167,8 @@ class AntreanPrioritasController extends Controller
     public function selesai(Request $request, $id)
     {
         $request->validate([
-            'status_servis' => 'required|in:Sedang Dikerjakan,Siap Diambil',
-            'total_biaya' => 'required|numeric|min:0',
+            'status_servis'     => 'required|in:Sedang Dikerjakan,Siap Diambil',
+            'total_biaya'       => 'required|string|max:50',
             'status_pembayaran' => 'required|in:Belum Lunas,Bayar Saat Pengambilan,Lunas',
         ]);
 
@@ -160,11 +183,16 @@ class AntreanPrioritasController extends Controller
                 ->withErrors(['error' => 'Estimasi biaya masih menunggu persetujuan pelanggan sebelum tiket diselesaikan.']);
         }
 
-        DB::transaction(function () use ($request, $prioritas) {
+        $totalBiayaBersih = preg_replace('/\D+/', '', (string) $request->input('total_biaya', '0'));
+        $totalBiayaAngka = $totalBiayaBersih !== ''
+            ? min((float) $totalBiayaBersih, 9999999999999.99)
+            : 0;
+
+        DB::transaction(function () use ($request, $prioritas, $totalBiayaAngka) {
             if ($prioritas->servis) {
                 $servisUpdate = [
-                    'status_servis' => $request->status_servis,
-                    'total_biaya' => $request->total_biaya,
+                    'status_servis'     => $request->status_servis,
+                    'total_biaya'       => $totalBiayaAngka,
                     'status_pembayaran' => $request->status_pembayaran,
                 ];
 
