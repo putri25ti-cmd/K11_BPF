@@ -12,7 +12,7 @@
                 <div class="col-sm-6">
                     <nav aria-label="breadcrumb">
                         <ol class="breadcrumb float-sm-end">
-                            <li class="breadcrumb-item"><a href="#">Beranda</a></li>
+                            <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">Beranda</a></li>
                             <li class="breadcrumb-item"><a href="{{ route('pesanan.index') }}">Pesanan</a></li>
                             <li class="breadcrumb-item active" aria-current="page">Edit</li>
                         </ol>
@@ -34,10 +34,46 @@
                             @csrf
                             @method('PUT')
                             <div class="card-body">
-                                <div class="mb-3">
-                                    <label for="kode_pesanan" class="form-label">Kode Pesanan</label>
-                                    <input type="text" class="form-control" id="kode_pesanan" name="kode_pesanan"
-                                        value="{{ $pesanan->kode_pesanan }}" required>
+
+                                @if ($errors->any())
+                                    <div class="alert alert-danger">
+                                        <ul class="mb-0">
+                                            @foreach ($errors->all() as $error)
+                                                <li>{{ $error }}</li>
+                                            @endforeach
+                                        </ul>
+                                    </div>
+                                @endif
+
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label for="kode_pesanan" class="form-label">Kode Pesanan</label>
+                                        <input type="text" class="form-control bg-light" id="kode_pesanan"
+                                            name="kode_pesanan" value="{{ old('kode_pesanan', $pesanan->kode_pesanan) }}"
+                                            readonly required>
+                                    </div>
+
+                                    <div class="col-md-6 mb-3">
+                                        <label for="status_pesanan" class="form-label">Status Pesanan</label>
+                                        <select name="status_pesanan" id="status_pesanan" class="form-select" required>
+                                            <option value="Pending"
+                                                {{ old('status_pesanan', $pesanan->status_pesanan) == 'Pending' ? 'selected' : '' }}>
+                                                Pending (Menunggu Diambil)
+                                            </option>
+                                            <option value="Diproses"
+                                                {{ old('status_pesanan', $pesanan->status_pesanan) == 'Diproses' ? 'selected' : '' }}>
+                                                Diproses
+                                            </option>
+                                            <option value="Selesai"
+                                                {{ old('status_pesanan', $pesanan->status_pesanan) == 'Selesai' ? 'selected' : '' }}>
+                                                Selesai (Sudah Dibayar & Diambil)
+                                            </option>
+                                            <option value="Dibatalkan"
+                                                {{ old('status_pesanan', $pesanan->status_pesanan) == 'Dibatalkan' ? 'selected' : '' }}>
+                                                Dibatalkan
+                                            </option>
+                                        </select>
+                                    </div>
                                 </div>
 
                                 <div class="mb-3">
@@ -46,7 +82,7 @@
                                         <option value="">-- Pilih Pelanggan --</option>
                                         @foreach ($pelanggan as $p)
                                             <option value="{{ $p->id }}"
-                                                {{ $pesanan->pelanggan_id == $p->id ? 'selected' : '' }}>
+                                                {{ old('pelanggan_id', $pesanan->pelanggan_id) == $p->id ? 'selected' : '' }}>
                                                 {{ $p->user->name ?? ($p->nama ?? 'Pelanggan #' . $p->id) }}
                                                 ({{ $p->nomor_hp ?? '-' }})
                                             </option>
@@ -54,32 +90,34 @@
                                     </select>
                                 </div>
 
-                                <div class="mb-3">
-                                    <label for="produk_id" class="form-label">Produk Dipesan</label>
-                                    <select name="produk_id" id="produk_id" class="form-select" required>
-                                        @foreach ($produk as $pr)
-                                            <option value="{{ $pr->id }}"
-                                                {{ $pesanan->produk_id == $pr->id ? 'selected' : '' }}>
-                                                {{ $pr->nama_produk }}
-                                            </option>
-                                        @endforeach
-                                    </select>
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label for="produk_id" class="form-label">Produk Dipesan</label>
+                                        <select name="produk_id" id="produk_id" class="form-select" required>
+                                            @foreach ($produk as $pr)
+                                                <option value="{{ $pr->id }}" data-harga="{{ $pr->harga }}"
+                                                    {{ old('produk_id', $pesanan->produk_id) == $pr->id ? 'selected' : '' }}>
+                                                    {{ $pr->nama_produk }} (Rp {{ number_format($pr->harga, 0, ',', '.') }})
+                                                </option>
+                                            @endforeach
+                                        </select>
+                                    </div>
+
+                                    <div class="col-md-3 mb-3">
+                                        <label for="jumlah" class="form-label">Jumlah</label>
+                                        <input type="number" class="form-control" id="jumlah" name="jumlah"
+                                            value="{{ old('jumlah', $pesanan->jumlah) }}" min="1" required>
+                                    </div>
+
+                                    <div class="col-md-3 mb-3">
+                                        <label for="total_harga" class="form-label">Total Harga (Rp)</label>
+                                        <input type="number" class="form-control" id="total_harga" name="total_harga"
+                                            value="{{ old('total_harga', (int) $pesanan->total_harga) }}" required>
+                                    </div>
                                 </div>
 
-                                <div class="mb-3">
-                                    <label for="jumlah" class="form-label">Jumlah</label>
-                                    <input type="number" class="form-control" id="jumlah" name="jumlah"
-                                        value="{{ $pesanan->jumlah }}" min="1" required>
-                                </div>
-
-                                <div class="mb-3">
-                                    <label for="total_harga" class="form-label">Total Harga (Rp)</label>
-                                    <input type="number" class="form-control" id="total_harga" name="total_harga"
-                                        value="{{ $pesanan->total_harga }}" required>
-                                </div>
                             </div>
                             <div class="card-footer">
-                                <!-- Tombol Perbarui Pesanan Hijau Toska -->
                                 <button type="submit" class="btn text-white shadow-sm"
                                     style="background-color: #14B8A6; border-color: #14B8A6;">Perbarui Pesanan</button>
                                 <a href="{{ route('pesanan.index') }}" class="btn btn-secondary">Batal</a>
@@ -90,4 +128,22 @@
             </div>
         </div>
     </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const produkSelect = document.getElementById('produk_id');
+            const jumlahInput = document.getElementById('jumlah');
+            const totalInput = document.getElementById('total_harga');
+
+            function hitungTotal() {
+                const selectedOption = produkSelect.options[produkSelect.selectedIndex];
+                const harga = parseInt(selectedOption?.getAttribute('data-harga') || 0, 10);
+                const jumlah = Math.max(1, parseInt(jumlahInput.value || 1, 10));
+                totalInput.value = harga * jumlah;
+            }
+
+            produkSelect.addEventListener('change', hitungTotal);
+            jumlahInput.addEventListener('input', hitungTotal);
+        });
+    </script>
 @endsection

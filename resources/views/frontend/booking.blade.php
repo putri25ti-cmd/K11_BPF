@@ -55,8 +55,7 @@
                 <i class="ph-fill ph-shopping-bag text-2xl"></i>
             </div>
             <h1 class="font-display text-2xl sm:text-3xl font-bold text-slate-800">Booking Produk</h1>
-            <p class="text-sm text-slate-500 mt-2">Kunci stok aksesori incaranmu selama 1x24 jam sebelum datang ke toko.
-            </p>
+            <p class="text-sm text-slate-500 mt-2">Kunci stok aksesori incaranmu selama 1x24 jam sebelum datang ke toko.</p>
         </div>
 
         <div class="bg-white rounded-3xl border border-slate-200/90 shadow-sm p-6 sm:p-8">
@@ -64,28 +63,35 @@
             @if (session('success'))
                 <div
                     class="mb-6 bg-emerald-50 border border-emerald-200 text-emerald-800 px-4 py-4 rounded-xl flex flex-col sm:flex-row items-center gap-3">
-                    <i class="ph-fill ph-check-circle text-3xl text-success flex-shrink-0"></i>
+                    <i class="ph-fill ph-check-circle text-3xl text-emerald-600 flex-shrink-0"></i>
                     <div>
                         <p class="text-sm leading-relaxed">{!! session('success') !!}</p>
                     </div>
                 </div>
             @endif
 
-            <!-- Sesuaikan action ke route proses simpan data -->
-            <form action="#" method="POST" class="space-y-5">
+            @if ($errors->any())
+                <div class="mb-6 bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl text-sm">
+                    <ul class="list-disc list-inside space-y-1">
+                        @foreach ($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
+
+            <form action="{{ route('booking.store') }}" method="POST" class="space-y-5">
                 @csrf
 
                 <!-- Data Pemesan -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 mb-1.5">Nama Pelanggan</label>
-                        <!-- Tambahkan atribut readonly dan ambil data dari Auth -->
                         <input type="text" value="{{ Auth::user()->name }}" readonly
                             class="w-full px-4 py-3 bg-slate-100 border border-slate-200 rounded-xl text-sm text-slate-500 cursor-not-allowed">
                     </div>
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 mb-1.5">No. WhatsApp</label>
-                        <!-- Tambahkan atribut readonly dan ambil data dari Auth -->
                         <input type="tel" value="{{ Auth::user()->pelanggan->nomor_hp ?? '-' }}" readonly
                             class="w-full px-4 py-3 bg-slate-100 border border-slate-200 rounded-xl text-sm text-slate-500 cursor-not-allowed">
                     </div>
@@ -95,15 +101,17 @@
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-5 border-t border-slate-100 pt-5 mt-2">
                     <div class="sm:col-span-2">
                         <label class="block text-xs font-semibold text-slate-700 mb-1.5">Produk Dipesan</label>
-                        <!-- name diubah menjadi produk_id agar sesuai validasi controller -->
                         <select id="produk" name="produk_id" required
                             class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary transition-all">
-                            <option value="" data-price="0" disabled selected>-- Pilih Produk --</option>
+                            <option value="" data-price="0" disabled {{ !request('produk') ? 'selected' : '' }}>
+                                -- Pilih Produk --
+                            </option>
 
-                            <!-- Looping data produk dari Controller -->
                             @foreach ($produks as $produk)
-                                <!-- Sesuaikan $produk->harga dan $produk->nama_produk dengan kolom di tabel Produk kamu -->
-                                <option value="{{ $produk->id }}" data-price="{{ $produk->harga }}">
+                                <option value="{{ $produk->id }}"
+                                    data-price="{{ $produk->harga }}"
+                                    data-nama="{{ $produk->nama_produk }}"
+                                    {{ request('produk') == $produk->nama_produk ? 'selected' : '' }}>
                                     {{ $produk->nama_produk }} — Rp {{ number_format($produk->harga, 0, ',', '.') }}
                                 </option>
                             @endforeach
@@ -121,7 +129,6 @@
                 <div class="bg-slate-50 rounded-xl p-4 border border-slate-200 mt-2 flex justify-between items-center">
                     <span class="text-sm font-medium text-slate-600">Total Harga:</span>
                     <span id="total-harga" class="text-lg font-bold text-primary">Rp 0</span>
-                    <!-- Input hidden ini yang akan dikirim ke backend -->
                     <input type="hidden" name="total_harga" id="input-total-harga" value="0">
                 </div>
 
@@ -144,24 +151,13 @@
         </div>
     </main>
 
-    <!-- Panggil file JS eksternal jika sudah dipisah -->
-    <script src="{{ asset('assets/js/main.js') }}"></script>
-</body>
-
-</html>
-
-@push('scripts')
     <script>
-        // ==========================================
-        // KHUSUS HALAMAN BOOKING: Auto Select & Hitung Total Harga
-        // ==========================================
         document.addEventListener("DOMContentLoaded", function() {
             const productSelect = document.getElementById('produk');
             const jumlahInput = document.getElementById('jumlah');
             const displayTotal = document.getElementById('total-harga');
             const inputTotal = document.getElementById('input-total-harga');
 
-            // Hentikan script jika form tidak ditemukan
             if (!productSelect || !jumlahInput) return;
 
             function formatRupiah(angka) {
@@ -176,34 +172,33 @@
                 const selectedOption = productSelect.options[productSelect.selectedIndex];
                 if (!selectedOption) return;
 
-                const price = selectedOption.getAttribute('data-price') ? parseInt(selectedOption.getAttribute(
-                    'data-price')) : 0;
-                const qty = parseInt(jumlahInput.value) || 0;
-
+                const price = parseInt(selectedOption.getAttribute('data-price') || 0, 10);
+                const qty = Math.max(1, parseInt(jumlahInput.value || 1, 10));
                 const total = price * qty;
 
                 if (displayTotal) displayTotal.innerText = formatRupiah(total);
                 if (inputTotal) inputTotal.value = total;
             }
 
-            // 1. Pilih otomatis produk berdasarkan URL
             const urlParams = new URLSearchParams(window.location.search);
             const produkNameURL = urlParams.get('produk');
 
             if (produkNameURL) {
+                const target = produkNameURL.trim().toLowerCase();
                 Array.from(productSelect.options).forEach(option => {
-                    if (option.text.includes(produkNameURL)) {
+                    const namaOpt = (option.getAttribute('data-nama') || option.text).trim().toLowerCase();
+                    if (namaOpt === target || namaOpt.includes(target)) {
                         option.selected = true;
                     }
                 });
             }
 
-            // 2. Hitung harga saat halaman pertama kali dimuat
             calculateTotal();
 
-            // 3. Event listener: Hitung ulang saat dropdown atau jumlah diubah
             productSelect.addEventListener('change', calculateTotal);
             jumlahInput.addEventListener('input', calculateTotal);
         });
     </script>
-@endpush
+</body>
+
+</html>

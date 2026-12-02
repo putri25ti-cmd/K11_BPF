@@ -50,23 +50,45 @@ class PesananController extends Controller
 
     public function update(Request $request, $id)
     {
+        $request->validate([
+            'kode_pesanan'   => 'required|string',
+            'pelanggan_id'   => 'required|exists:pelanggan,id',
+            'produk_id'      => 'required|exists:produk,id',
+            'jumlah'         => 'required|integer|min:1',
+            'total_harga'    => 'required|numeric|min:0',
+            'status_pesanan' => 'required|in:Pending,Diproses,Selesai,Dibatalkan',
+        ]);
+
         $pesanan = Pesanan::findOrFail($id);
 
-        if ($request->has('status_pesanan') && count($request->all()) == 2) {
-            $pesanan->status_pesanan = $request->status_pesanan;
-            $pesanan->save();
-        } else {
-            $pesanan->update($request->all());
+        // Kembalikan stok otomatis jika status diubah menjadi Dibatalkan
+        if ($pesanan->status_pesanan !== 'Dibatalkan' && $request->status_pesanan === 'Dibatalkan') {
+            $pesanan->produk?->increment('stok', $pesanan->jumlah);
         }
 
-        return redirect()->route('pesanan.index')->with('success', 'Data pesanan berhasil diperbarui!');
+        $pesanan->update([
+            'kode_pesanan'   => $request->kode_pesanan,
+            'pelanggan_id'   => $request->pelanggan_id,
+            'produk_id'      => $request->produk_id,
+            'jumlah'         => $request->jumlah,
+            'total_harga'    => $request->total_harga,
+            'status_pesanan' => $request->status_pesanan,
+        ]);
+
+        return redirect()->route('pesanan.index')->with('success', 'Data pesanan berhasil diperbarui.');
     }
 
     public function destroy($id)
     {
         $pesanan = Pesanan::findOrFail($id);
+
+        // Kembalikan stok jika pesanan yang dihapus belum berstatus Selesai atau Dibatalkan
+        if (in_array($pesanan->status_pesanan, ['Pending', 'Diproses'])) {
+            $pesanan->produk?->increment('stok', $pesanan->jumlah);
+        }
+
         $pesanan->delete();
 
-        return redirect()->route('pesanan.index')->with('success', 'Data pesanan berhasil dihapus!');
+        return redirect()->route('pesanan.index')->with('success', 'Pesanan berhasil dihapus.');
     }
 }
