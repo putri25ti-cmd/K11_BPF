@@ -149,8 +149,17 @@
 
                         <div class="relative h-48 bg-slate-100 overflow-hidden">
                             <!-- Menampilkan foto produk (Gunakan placeholder jika foto kosong) -->
-                            <img src="{{ $produk->foto ? asset('storage/produk/' . $produk->foto) : 'https://via.placeholder.com/400' }}"
-                                alt="{{ $produk->nama_produk }}"
+                            @php
+                                $fotoUrl =
+                                    "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='300' viewBox='0 0 400 300'%3E%3Crect fill='%23f1f5f9' width='400' height='300'/%3E%3Ctext fill='%2394a3b8' font-family='sans-serif' font-size='16' x='50%25' y='50%25' text-anchor='middle' dominant-baseline='middle'%3EBelum Ada Foto%3C/text%3E%3C/svg%3E";
+                                if ($produk->foto) {
+                                    $fotoUrl = str_starts_with($produk->foto, 'http')
+                                        ? $produk->foto
+                                        : asset('storage/produk/' . $produk->foto);
+                                }
+                            @endphp
+
+                            <img src="{{ $fotoUrl }}" alt="{{ $produk->nama_produk }}"
                                 class="object-cover w-full h-full group-hover:scale-105 transition-transform duration-300">
 
                             <div
@@ -230,6 +239,14 @@
         // 1. Fungsi Redirect Tombol Booking
         function bookProduct(productName) {
             window.location.href = "/booking?produk=" + encodeURIComponent(productName);
+        }
+
+        function fillNota(kode) {
+            const input = document.getElementById('nota-input');
+            if (input) {
+                input.value = kode;
+                input.focus();
+            }
         }
     </script>
 @endpush

@@ -58,6 +58,7 @@
                                             <th>Produk Dipesan</th>
                                             <th>Jumlah</th>
                                             <th>Total Harga</th>
+                                            <th>Status</th>
                                             <th class="text-end">Aksi</th>
                                         </tr>
                                     </thead>
@@ -71,6 +72,18 @@
                                                 <td>{{ $item->produk->nama_produk ?? '-' }}</td>
                                                 <td>{{ $item->jumlah }}</td>
                                                 <td>Rp {{ number_format($item->total_harga, 0, ',', '.') }}</td>
+                                                <td>
+                                                    @if ($item->status_pesanan == 'Selesai')
+                                                        <span class="badge bg-success">Selesai</span>
+                                                    @elseif ($item->status_pesanan == 'Diproses')
+                                                        <span class="badge bg-info text-dark">Diproses</span>
+                                                    @elseif ($item->status_pesanan == 'Dibatalkan')
+                                                        <span class="badge bg-danger">Dibatalkan</span>
+                                                    @else
+                                                        <span
+                                                            class="badge bg-warning text-dark">{{ $item->status_pesanan ?? 'Pending' }}</span>
+                                                    @endif
+                                                </td>
                                                 <td class="text-end">
                                                     <!-- Tombol Edit (Pensil) -->
                                                     <a href="{{ route('pesanan.edit', $item->id) }}"

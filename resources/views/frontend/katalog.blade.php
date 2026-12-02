@@ -19,7 +19,8 @@
                     <div>
                         <h1 class="text-2xl sm:text-3xl font-bold text-slate-800">Semua Katalog Aksesori & Sparepart</h1>
                         <p class="text-slate-500 mt-1">
-                            Menampilkan <span class="font-semibold text-primary">{{ $produks->total() }}</span> produk tersedia di toko kami.
+                            Menampilkan <span class="font-semibold text-primary">{{ $produks->total() }}</span> produk
+                            tersedia di toko kami.
                         </p>
                     </div>
 
@@ -77,7 +78,9 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
                 @forelse ($produks as $produk)
                     @php
-                        $fotoUrl = 'https://via.placeholder.com/400';
+                        $fotoUrl =
+                            "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='300' viewBox='0 0 400 300'%3E%3Crect fill='%23f1f5f9' width='400' height='300'/%3E%3Ctext fill='%2394a3b8' font-family='sans-serif' font-size='16' x='50%25' y='50%25' text-anchor='middle' dominant-baseline='middle'%3EBelum Ada Foto%3C/text%3E%3C/svg%3E";
+
                         if ($produk->foto) {
                             $fotoUrl = str_starts_with($produk->foto, 'http')
                                 ? $produk->foto
@@ -85,20 +88,26 @@
                         }
                     @endphp
 
-                    <div class="bg-white rounded-xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow overflow-hidden flex flex-col group min-w-0">
+                    <div
+                        class="bg-white rounded-xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow overflow-hidden flex flex-col group min-w-0">
                         <div class="relative h-48 bg-slate-100 flex items-center justify-center overflow-hidden">
                             <img src="{{ $fotoUrl }}" alt="{{ $produk->nama_produk }}"
                                 class="object-cover w-full h-full group-hover:scale-105 transition-transform duration-300">
-                            <div class="absolute top-2 left-2 {{ $produk->stok <= 4 ? 'bg-warning' : 'bg-success' }} text-white text-xs font-bold px-2.5 py-1 rounded-full shadow-sm flex items-center gap-1">
-                                <div class="w-1.5 h-1.5 bg-white rounded-full animate-pulse"></div>
+                            <div
+                                class="absolute top-2 left-2 {{ $produk->stok == 0 ? 'bg-rose-500' : ($produk->stok <= 4 ? 'bg-warning' : 'bg-success') }} text-white text-xs font-bold px-2.5 py-1 rounded-full shadow-sm flex items-center gap-1">
+                                <div
+                                    class="w-1.5 h-1.5 bg-white rounded-full {{ $produk->stok > 0 ? 'animate-pulse' : '' }}">
+                                </div>
                                 Stok: {{ $produk->stok }}
                             </div>
-                            <span class="absolute bottom-2 right-2 bg-slate-900/70 text-white text-[10px] px-2 py-0.5 rounded">
+                            <span
+                                class="absolute bottom-2 right-2 bg-slate-900/70 text-white text-[10px] px-2 py-0.5 rounded">
                                 {{ $produk->kategori }}
                             </span>
                         </div>
                         <div class="p-4 flex flex-col flex-grow">
-                            <h3 class="font-semibold text-slate-800 text-lg mb-1 leading-tight line-clamp-1" title="{{ $produk->nama_produk }}">
+                            <h3 class="font-semibold text-slate-800 text-lg mb-1 leading-tight line-clamp-1"
+                                title="{{ $produk->nama_produk }}">
                                 {{ $produk->nama_produk }}
                             </h3>
                             <p class="text-primary font-bold text-xl mb-4">
@@ -106,10 +115,17 @@
                             </p>
 
                             <div class="mt-auto">
-                                <button onclick="bookProduct('{{ $produk->nama_produk }}')"
-                                    class="w-full bg-primary hover:bg-primaryHover text-white py-2.5 rounded-lg font-semibold transition-colors flex justify-center items-center gap-2 whitespace-nowrap">
-                                    <i class="ph-bold ph-shopping-cart"></i> Booking (1x24 Jam)
-                                </button>
+                                @if ($produk->stok > 0)
+                                    <button onclick="bookProduct('{{ $produk->nama_produk }}')"
+                                        class="w-full bg-primary hover:bg-primaryHover text-white py-2.5 rounded-xl font-semibold text-sm transition-colors flex justify-center items-center gap-2 whitespace-nowrap">
+                                        <i class="ph-bold ph-shopping-cart"></i> Booking (1x24 Jam)
+                                    </button>
+                                @else
+                                    <button disabled
+                                        class="w-full bg-slate-200 text-slate-500 py-2.5 rounded-xl font-semibold text-sm cursor-not-allowed flex justify-center items-center gap-2 whitespace-nowrap">
+                                        Stok Habis
+                                    </button>
+                                @endif
                             </div>
                         </div>
                     </div>

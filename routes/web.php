@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use Illuminate\Http\Request;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\PelangganController;
@@ -10,35 +11,12 @@ use App\Http\Controllers\ServisController;
 use App\Http\Controllers\AntreanPrioritasController;
 use App\Http\Controllers\CekServisController;
 use App\Http\Controllers\BookingController;
-use App\Models\Produk; // Pastikan ini ada di bagian atas file
-use Illuminate\Http\Request;
+use App\Models\Produk;
 
 // ==========================================================
 // 1. AREA FRONTEND & TAMU
 // ==========================================================
 Route::get('/', function () {
-    return view('frontend.home');
-})->name('home');
-
-Route::get('/katalog', function () {
-    return view('frontend.katalog');
-})->name('katalog');
-
-Route::get('/cek-servis', [CekServisController::class, 'index'])->name('cek-servis');
-Route::post('/cek-servis', [CekServisController::class, 'store'])->name('cek-servis.store');
-
-Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
-Route::post('/register', [AuthController::class, 'register'])->name('auth.register');
-
-Route::get('/login', [AuthController::class, 'index'])->name('login');
-Route::post('/login', [AuthController::class, 'login'])->name('auth.login');
-
-// Aksi pelanggan untuk menyetujui atau menolak estimasi biaya
-Route::post('/cek-servis/{id}/setuju-biaya', [CekServisController::class, 'setujuBiaya'])->name('cek-servis.setuju-biaya');
-Route::post('/cek-servis/{id}/tolak-biaya', [CekServisController::class, 'tolakBiaya'])->name('cek-servis.tolak-biaya');
-
-Route::get('/', function () {
-    // Ambil 4 produk saja untuk ditampilkan di Home (yang stoknya masih ada)
     $produks = Produk::where('stok', '>', 0)->take(4)->get();
     return view('frontend.home', compact('produks'));
 })->name('home');
@@ -55,13 +33,28 @@ Route::get('/katalog', function (Request $request) {
     return view('frontend.katalog', compact('produks'));
 })->name('katalog');
 
+Route::get('/cek-servis', [CekServisController::class, 'index'])->name('cek-servis');
+Route::post('/cek-servis', [CekServisController::class, 'store'])->name('cek-servis.store');
+
+// Aksi pelanggan untuk menyetujui atau menolak estimasi biaya
+Route::post('/cek-servis/{id}/setuju-biaya', [CekServisController::class, 'setujuBiaya'])->name('cek-servis.setuju-biaya');
+Route::post('/cek-servis/{id}/tolak-biaya', [CekServisController::class, 'tolakBiaya'])->name('cek-servis.tolak-biaya');
+
+Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
+Route::post('/register', [AuthController::class, 'register'])->name('auth.register');
+
+Route::get('/login', [AuthController::class, 'index'])->name('login');
+Route::post('/login', [AuthController::class, 'login'])->name('auth.login');
+
 // ==========================================================
 // 2. AREA TERTUTUP (WAJIB LOGIN)
 // ==========================================================
 Route::group(['middleware' => ['auth']], function () {
 
+    // Bisa diakses semua user yang sudah login (termasuk Pelanggan)
     Route::get('/booking', [BookingController::class, 'create'])->name('booking');
     Route::post('/booking', [BookingController::class, 'store'])->name('booking.store');
+    Route::get('/pesanan-saya', [BookingController::class, 'riwayat'])->name('pesanan.saya');
 
     Route::post('/logout', [AuthController::class, 'logout'])->name('auth.logout');
 
