@@ -131,7 +131,7 @@
                                         </td>
                                         <td class="text-nowrap">
                                             @if ($statusKonf === 'Menunggu Konfirmasi')
-                                                <span class="badge bg-warning text-dark">Menunggu Konfirmasi</span>
+                                                <span class="badge text-white" style="background-color: #d97706 !important; color: #ffffff !important;"> Menunggu Konfirmasi </span>
                                             @elseif ($statusKonf === 'Disetujui')
                                                 <span class="badge bg-success">Disetujui</span>
                                             @elseif ($statusKonf === 'Ditolak')

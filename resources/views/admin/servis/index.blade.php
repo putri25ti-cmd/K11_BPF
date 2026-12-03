@@ -92,14 +92,18 @@
                                             <td class="text-nowrap">
                                                 <div class="fw-semibold">{{ $srv->pelanggan->user->name ?? '-' }}</div>
                                                 <div class="text-muted small">
-                                                    <i class="bi bi-telephone me-1"></i>{{ $srv->pelanggan->nomor_hp ?? '-' }}
+                                                    <i
+                                                        class="bi bi-telephone me-1"></i>{{ $srv->pelanggan->nomor_hp ?? '-' }}
                                                 </div>
                                             </td>
                                             <td style="max-width: 260px; word-break: break-word;">
                                                 {{ $srv->keluhan_kerusakan }}
                                             </td>
                                             <td class="text-nowrap">
-                                                <span class="badge bg-warning text-dark">{{ $srv->status_servis }}</span>
+                                                <span class="badge text-white fw-semibold"
+                                                    style="background-color: #d97706 !important; color: #ffffff !important;">
+                                                    {{ $srv->status_servis }}
+                                                </span>
                                             </td>
                                             <td class="text-nowrap">
                                                 <select name="status_prioritas" form="form-terima-{{ $srv->id }}"
@@ -203,7 +207,10 @@
                                             @if ($statusBayar === 'Lunas')
                                                 <span class="badge bg-success">Lunas</span>
                                             @elseif ($statusBayar === 'Bayar Saat Pengambilan')
-                                                <span class="badge bg-warning text-dark">Bayar Saat Pengambilan</span>
+                                                <span class="badge text-white fw-semibold"
+                                                    style="background-color: #d97706 !important; color: #ffffff !important;">
+                                                    Bayar Saat Pengambilan
+                                                </span>
                                             @else
                                                 <span class="badge bg-danger">Belum Lunas</span>
                                             @endif
