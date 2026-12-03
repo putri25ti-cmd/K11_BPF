@@ -60,6 +60,11 @@
                                     <input type="number" class="form-control" id="stok" name="stok"
                                         placeholder="Masukkan jumlah stok" required>
                                 </div>
+                                <div class="mb-3">
+                                    <label for="deskripsi" class="form-label">Deskripsi Produk</label>
+                                    <textarea class="form-control" id="deskripsi" name="deskripsi" rows="4"
+                                        placeholder="Masukkan deskripsi, spesifikasi, atau detail produk"></textarea>
+                                </div>
                             </div>
                             <div class="card-footer">
                                 <!-- Tombol Simpan Data Hijau Toska -->

@@ -17,21 +17,36 @@ use App\Models\Produk;
 // 1. AREA FRONTEND & TAMU
 // ==========================================================
 Route::get('/', function () {
-    $produks = Produk::where('stok', '>', 0)->take(4)->get();
+    $produks = Produk::where('stok', '>', 0)->latest()->take(4)->get();
     return view('frontend.home', compact('produks'));
 })->name('home');
 
 Route::get('/katalog', function (Request $request) {
     $filterableColumns = ['kategori'];
-    $searchableColumns = ['nama_produk', 'kategori'];
+    $searchableColumns = ['nama_produk', 'kategori', 'deskripsi'];
 
     $produks = Produk::filter($request, $filterableColumns)
         ->search($request, $searchableColumns)
+        ->latest()
         ->paginate(8)
         ->withQueryString();
 
     return view('frontend.katalog', compact('produks'));
 })->name('katalog');
+
+Route::get('/katalog/{id}', function ($id) {
+    $produk = Produk::findOrFail($id);
+
+    $produkTerkait = Produk::where('id', '!=', $produk->id)
+        ->when(!empty($produk->kategori), function ($query) use ($produk) {
+            $query->where('kategori', $produk->kategori);
+        })
+        ->latest()
+        ->limit(4)
+        ->get();
+
+    return view('frontend.produk-detail', compact('produk', 'produkTerkait'));
+})->name('katalog.show');
 
 Route::get('/cek-servis', [CekServisController::class, 'index'])->name('cek-servis');
 Route::post('/cek-servis', [CekServisController::class, 'store'])->name('cek-servis.store');

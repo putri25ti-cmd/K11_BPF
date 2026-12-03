@@ -70,6 +70,11 @@
                                     <input type="number" class="form-control" id="stok" name="stok"
                                         value="{{ old('stok', $produk->stok) }}" required>
                                 </div>
+                                <div class="mb-3">
+                                    <label for="deskripsi" class="form-label">Deskripsi Produk</label>
+                                    <textarea class="form-control" id="deskripsi" name="deskripsi" rows="4"
+                                        placeholder="Masukkan deskripsi, spesifikasi, atau detail produk">{{ old('deskripsi', $produk->deskripsi) }}</textarea>
+                                </div>
                             </div>
                             <div class="card-footer">
                                 <!-- Tombol Perbarui Data Hijau Toska -->

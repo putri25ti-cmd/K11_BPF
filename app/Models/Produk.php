@@ -18,6 +18,7 @@ class Produk extends Model
         'kategori',
         'harga',
         'stok',
+        'deskripsi',
     ];
 
     public function scopeFilter(Builder $query, $request, array $filterableColumns): Builder

@@ -81,7 +81,7 @@
                         $fotoUrl =
                             "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='300' viewBox='0 0 400 300'%3E%3Crect fill='%23f1f5f9' width='400' height='300'/%3E%3Ctext fill='%2394a3b8' font-family='sans-serif' font-size='16' x='50%25' y='50%25' text-anchor='middle' dominant-baseline='middle'%3EBelum Ada Foto%3C/text%3E%3C/svg%3E";
 
-                        if ($produk->foto) {
+                        if (!empty($produk->foto)) {
                             $fotoUrl = str_starts_with($produk->foto, 'http')
                                 ? $produk->foto
                                 : asset('storage/produk/' . $produk->foto);
@@ -91,37 +91,52 @@
                     <div
                         class="bg-white rounded-xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow overflow-hidden flex flex-col group min-w-0">
                         <div class="relative h-48 bg-slate-100 flex items-center justify-center overflow-hidden">
-                            <img src="{{ $fotoUrl }}" alt="{{ $produk->nama_produk }}"
-                                class="object-cover w-full h-full group-hover:scale-105 transition-transform duration-300">
+                            <a href="{{ route('katalog.show', $produk->id) }}"
+                                class="w-full h-full flex items-center justify-center">
+                                <img src="{{ $fotoUrl }}" alt="{{ $produk->nama_produk }}"
+                                    class="object-cover w-full h-full group-hover:scale-105 transition-transform duration-300">
+                            </a>
                             <div
-                                class="absolute top-2 left-2 {{ $produk->stok == 0 ? 'bg-rose-500' : ($produk->stok <= 4 ? 'bg-warning' : 'bg-success') }} text-white text-xs font-bold px-2.5 py-1 rounded-full shadow-sm flex items-center gap-1">
+                                class="absolute top-2 left-2 {{ $produk->stok == 0 ? 'bg-rose-500' : ($produk->stok <= 4 ? 'bg-warning' : 'bg-success') }} text-white text-xs font-bold px-2.5 py-1 rounded-full shadow-sm flex items-center gap-1 pointer-events-none">
                                 <div
                                     class="w-1.5 h-1.5 bg-white rounded-full {{ $produk->stok > 0 ? 'animate-pulse' : '' }}">
                                 </div>
                                 Stok: {{ $produk->stok }}
                             </div>
-                            <span
-                                class="absolute bottom-2 right-2 bg-slate-900/70 text-white text-[10px] px-2 py-0.5 rounded">
-                                {{ $produk->kategori }}
-                            </span>
+                            @if (!empty($produk->kategori))
+                                <span
+                                    class="absolute bottom-2 right-2 bg-slate-900/70 text-white text-[10px] px-2 py-0.5 rounded pointer-events-none">
+                                    {{ $produk->kategori }}
+                                </span>
+                            @endif
                         </div>
+
                         <div class="p-4 flex flex-col flex-grow">
-                            <h3 class="font-semibold text-slate-800 text-lg mb-1 leading-tight line-clamp-1"
-                                title="{{ $produk->nama_produk }}">
-                                {{ $produk->nama_produk }}
-                            </h3>
+                            <a href="{{ route('katalog.show', $produk->id) }}" class="hover:text-primary transition-colors">
+                                <h3 class="font-semibold text-slate-800 text-lg mb-1 leading-tight line-clamp-1"
+                                    title="{{ $produk->nama_produk }}">
+                                    {{ $produk->nama_produk }}
+                                </h3>
+                            </a>
+
+                            @if (!empty($produk->deskripsi))
+                                <p class="text-xs text-slate-500 mb-2 line-clamp-2" title="{{ $produk->deskripsi }}">
+                                    {{ $produk->deskripsi }}
+                                </p>
+                            @endif
+
                             <p class="text-primary font-bold text-xl mb-4">
                                 Rp {{ number_format($produk->harga, 0, ',', '.') }}
                             </p>
 
                             <div class="mt-auto">
                                 @if ($produk->stok > 0)
-                                    <button onclick="bookProduct('{{ $produk->nama_produk }}')"
+                                    <button type="button" onclick="bookProduct('{{ addslashes($produk->nama_produk) }}')"
                                         class="w-full bg-primary hover:bg-primaryHover text-white py-2.5 rounded-xl font-semibold text-sm transition-colors flex justify-center items-center gap-2 whitespace-nowrap">
                                         <i class="ph-bold ph-shopping-cart"></i> Booking (1x24 Jam)
                                     </button>
                                 @else
-                                    <button disabled
+                                    <button type="button" disabled
                                         class="w-full bg-slate-200 text-slate-500 py-2.5 rounded-xl font-semibold text-sm cursor-not-allowed flex justify-center items-center gap-2 whitespace-nowrap">
                                         Stok Habis
                                     </button>

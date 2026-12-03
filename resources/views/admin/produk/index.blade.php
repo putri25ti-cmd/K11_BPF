@@ -68,6 +68,7 @@
                                             <th>Kategori</th>
                                             <th>Harga</th>
                                             <th>Stok</th>
+                                            <th>Deskripsi</th>
                                             <th class="text-end">Aksi</th>
                                         </tr>
                                     </thead>
@@ -96,6 +97,16 @@
                                                         <span class="badge text-bg-danger">Habis (0)</span>
                                                     @endif
                                                 </td>
+                                                <td style="max-width: 240px;">
+                                                    @if (!empty($produk->deskripsi))
+                                                        <span class="text-muted small d-inline-block text-truncate"
+                                                            style="max-width: 220px;" title="{{ $produk->deskripsi }}">
+                                                            {{ $produk->deskripsi }}
+                                                        </span>
+                                                    @else
+                                                        <span class="text-muted fst-italic small">-</span>
+                                                    @endif
+                                                </td>
                                                 <td class="text-end">
                                                     <a href="{{ route('produk.edit', $produk->id) }}"
                                                         class="btn btn-outline-secondary btn-sm" title="Edit">
@@ -115,7 +126,7 @@
                                             </tr>
                                         @empty
                                             <tr>
-                                                <td colspan="7" class="text-center py-4 text-muted">
+                                                <td colspan="8" class="text-center py-4 text-muted">
                                                     Belum ada data produk yang ditambahkan.
                                                 </td>
                                             </tr>

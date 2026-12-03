@@ -4,13 +4,12 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\Produk;
-use Illuminate\Support\Facades\Storage;
 
 class ProdukController extends Controller
 {
     public function index()
     {
-        $data_produk = Produk::paginate(10);
+        $data_produk = Produk::latest()->paginate(10);
         return view('admin.produk.index', compact('data_produk'));
     }
 
@@ -23,19 +22,18 @@ class ProdukController extends Controller
     {
         $request->validate([
             'nama_produk' => 'required|string|max:255',
-            'foto'        => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048', // Validasi file gambar
+            'foto'        => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
             'kategori'    => 'required|string',
             'harga'       => 'required|numeric',
             'stok'        => 'required|integer',
+            'deskripsi'   => 'nullable|string',
         ]);
 
         $input = $request->all();
 
-        // Cek jika ada file foto yang di-upload
         if ($request->hasFile('foto')) {
             $file = $request->file('foto');
             $nama_foto = time() . '_' . $file->getClientOriginalName();
-            // Simpan ke folder public/storage/produk
             $file->move(public_path('storage/produk'), $nama_foto);
             $input['foto'] = $nama_foto;
         }
@@ -43,6 +41,19 @@ class ProdukController extends Controller
         Produk::create($input);
 
         return redirect()->route('produk.index')->with('success', 'Produk berhasil ditambahkan!');
+    }
+
+    public function show(Produk $produk)
+    {
+        $produkTerkait = Produk::where('id', '!=', $produk->id)
+            ->when(!empty($produk->kategori), function ($query) use ($produk) {
+                $query->where('kategori', $produk->kategori);
+            })
+            ->latest()
+            ->limit(4)
+            ->get();
+
+        return view('frontend.produk-detail', compact('produk', 'produkTerkait'));
     }
 
     public function edit(Produk $produk)
@@ -58,12 +69,12 @@ class ProdukController extends Controller
             'kategori'    => 'required|string',
             'harga'       => 'required|numeric',
             'stok'        => 'required|integer',
+            'deskripsi'   => 'nullable|string',
         ]);
 
         $input = $request->all();
 
         if ($request->hasFile('foto')) {
-            // Hapus foto lama jika ada
             if ($produk->foto && file_exists(public_path('storage/produk/' . $produk->foto))) {
                 unlink(public_path('storage/produk/' . $produk->foto));
             }
@@ -90,4 +101,3 @@ class ProdukController extends Controller
         return redirect()->route('produk.index')->with('success', 'Produk berhasil dihapus!');
     }
 }
-
