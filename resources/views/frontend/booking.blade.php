@@ -1,15 +1,15 @@
 <!DOCTYPE html>
 <html lang="id">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Form Booking Produk - Asia Phone</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link
-        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
-        rel="stylesheet">
+    <title>Booking Produk - AsiaPhone</title>
+
+    <!-- Font & Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
@@ -20,53 +20,47 @@
                         display: ['Plus Jakarta Sans', 'sans-serif'],
                     },
                     colors: {
-                        primary: '#14B8A6',
+                        primary: '#14B8A6', /* Turquoise */
                         primaryHover: '#0f9485',
                     }
                 }
             }
         }
     </script>
-    <script src="https://unpkg.com/@phosphor-icons/web"></script>
 </head>
 
-<body class="font-sans bg-[#F8FAFC] text-slate-800 antialiased min-h-screen flex flex-col">
+<body class="min-h-screen flex items-center justify-center p-4 sm:p-6 lg:p-8 font-sans text-slate-800 bg-[#F8FAFC] relative">
 
-    <!-- Navbar -->
-    <nav class="bg-white border-b border-slate-200/80 sticky top-0 z-40">
-        <div class="max-w-3xl mx-auto px-4 h-16 flex items-center justify-between">
-            <a href="{{ route('home') }}" class="flex items-center gap-2">
-                <div class="w-8 h-8 rounded-lg bg-primary flex items-center justify-center text-white">
-                    <i class="ph-fill ph-device-mobile text-lg"></i>
-                </div>
-                <span class="font-display font-bold text-lg text-slate-800">Asia<span
-                        class="text-primary">Phone</span></span>
-            </a>
-            <a href="{{ route('katalog') }}"
-                class="text-xs font-semibold text-slate-500 hover:text-primary flex items-center gap-1">
-                <i class="ph ph-arrow-left"></i> Kembali
-            </a>
-        </div>
-    </nav>
+    <!-- Tombol Kembali (Kiri Atas) -->
+    <a href="{{ route('home') }}" class="absolute top-6 left-6 z-20 bg-primary hover:bg-primaryHover text-white transition-all flex items-center gap-2 text-sm font-semibold px-5 py-2.5 rounded-full shadow-sm hover:shadow-md hover:-translate-y-0.5">
+        <i class="ph-bold ph-arrow-left text-lg"></i> Kembali ke Beranda
+    </a>
 
-    <main class="max-w-2xl w-full mx-auto px-4 py-10 flex-grow">
-        <div class="mb-8 text-center">
-            <div class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-teal-50 text-primary mb-4">
-                <i class="ph-fill ph-shopping-bag text-2xl"></i>
+    <!-- Container Utama Form Booking (Diperlebar menjadi max-w-2xl) -->
+    <div class="w-full max-w-2xl mt-12 sm:mt-0">
+
+        <!-- Logo AsiaPhone -->
+        <div class="mb-6 flex items-center justify-center gap-2">
+            <div class="w-10 h-10 rounded-xl bg-primary flex items-center justify-center text-white shadow-sm">
+                <i class="ph-fill ph-device-mobile text-2xl"></i>
             </div>
-            <h1 class="font-display text-2xl sm:text-3xl font-bold text-slate-800">Booking Produk</h1>
-            <p class="text-sm text-slate-500 mt-2">Kunci stok aksesori incaranmu selama 1x24 jam sebelum datang ke toko.</p>
+            <span class="font-display font-bold text-2xl text-slate-800">Asia<span class="text-primary">Phone</span></span>
         </div>
 
-        <div class="bg-white rounded-3xl border border-slate-200/90 shadow-sm p-6 sm:p-8">
+        <!-- Kotak Form Booking -->
+        <div class="bg-white rounded-[1.5rem] shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-slate-100 p-6 sm:p-10 relative overflow-hidden">
 
+            <!-- Header -->
+            <div class="text-center mb-8 mt-2">
+                <h1 class="font-display text-2xl font-bold text-slate-800">Booking Produk</h1>
+                <p class="text-sm text-slate-500 mt-1.5">Kunci stok incaranmu selama 1x24 jam sebelum bayar di toko.</p>
+            </div>
+
+            <!-- Alert Messages -->
             @if (session('success'))
-                <div
-                    class="mb-6 bg-emerald-50 border border-emerald-200 text-emerald-800 px-4 py-4 rounded-xl flex flex-col sm:flex-row items-center gap-3">
-                    <i class="ph-fill ph-check-circle text-3xl text-emerald-600 flex-shrink-0"></i>
-                    <div>
-                        <p class="text-sm leading-relaxed">{!! session('success') !!}</p>
-                    </div>
+                <div class="mb-6 bg-emerald-50 border border-emerald-200 text-emerald-800 px-4 py-3 rounded-xl flex items-center gap-3">
+                    <i class="ph-fill ph-check-circle text-xl text-emerald-600 flex-shrink-0"></i>
+                    <p class="text-sm">{!! session('success') !!}</p>
                 </div>
             @endif
 
@@ -80,77 +74,78 @@
                 </div>
             @endif
 
+            <!-- Form -->
             <form action="{{ route('booking.store') }}" method="POST" class="space-y-5">
                 @csrf
 
-                <!-- Data Pemesan -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                <!-- Baris 1: Nama & WhatsApp -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
                     <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1.5">Nama Pelanggan</label>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1.5">Nama Pelanggan</label>
                         <input type="text" value="{{ Auth::user()->name }}" readonly
-                            class="w-full px-4 py-3 bg-slate-100 border border-slate-200 rounded-xl text-sm text-slate-500 cursor-not-allowed">
+                            class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-500 outline-none cursor-not-allowed">
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1.5">No. WhatsApp</label>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1.5">No. WhatsApp</label>
                         <input type="tel" value="{{ Auth::user()->pelanggan->nomor_hp ?? '-' }}" readonly
-                            class="w-full px-4 py-3 bg-slate-100 border border-slate-200 rounded-xl text-sm text-slate-500 cursor-not-allowed">
+                            class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-500 outline-none cursor-not-allowed">
                     </div>
                 </div>
 
-                <!-- Pilihan Produk & Jumlah -->
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-5 border-t border-slate-100 pt-5 mt-2">
-                    <div class="sm:col-span-2">
-                        <label class="block text-xs font-semibold text-slate-700 mb-1.5">Produk Dipesan</label>
+                <!-- Baris 2: Produk & Jumlah (Diubah porsinya agar produk lebih lebar) -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
+                    <!-- Produk mengambil 2/3 ruang (col-span-2) -->
+                    <div class="md:col-span-2">
+                        <label class="block text-xs font-semibold text-slate-600 mb-1.5">Produk Dipesan</label>
                         <select id="produk" name="produk_id" required
-                            class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary transition-all">
+                            class="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl text-sm text-slate-800 focus:ring-2 focus:ring-primary/50 focus:border-primary outline-none transition-all cursor-pointer">
                             <option value="" data-price="0" disabled {{ !request('produk') ? 'selected' : '' }}>
                                 -- Pilih Produk --
                             </option>
-
                             @foreach ($produks as $produk)
                                 <option value="{{ $produk->id }}"
                                     data-price="{{ $produk->harga }}"
-                                    data-nama="{{ $produk->nama_produk }}"
-                                    {{ request('produk') == $produk->nama_produk ? 'selected' : '' }}>
-                                    {{ $produk->nama_produk }} — Rp {{ number_format($produk->harga, 0, ',', '.') }}
+                                    data-nama="{{ $produk->nama_produk }}">
+                                    {{ $produk->nama_produk }}
                                 </option>
                             @endforeach
                         </select>
                     </div>
+                    <!-- Jumlah mengambil 1/3 ruang -->
                     <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1.5">Jumlah</label>
-                        <input type="number" id="jumlah" name="jumlah" min="1" max="10" value="1"
-                            required
-                            class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary transition-all">
+                        <label class="block text-xs font-semibold text-slate-600 mb-1.5">Jumlah</label>
+                        <input type="number" id="jumlah" name="jumlah" min="1" max="10" value="1" required
+                            class="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl text-sm text-slate-800 font-medium focus:ring-2 focus:ring-primary/50 focus:border-primary outline-none transition-all">
                     </div>
                 </div>
 
-                <!-- Rincian Total Harga -->
-                <div class="bg-slate-50 rounded-xl p-4 border border-slate-200 mt-2 flex justify-between items-center">
-                    <span class="text-sm font-medium text-slate-600">Total Harga:</span>
-                    <span id="total-harga" class="text-lg font-bold text-primary">Rp 0</span>
+                <!-- Total Harga -->
+                <div class="bg-slate-50 rounded-xl p-5 border border-slate-200 flex justify-between items-center mt-2">
+                    <span class="text-sm font-semibold text-slate-700">Total Pembayaran:</span>
+                    <span id="total-harga" class="text-xl font-extrabold text-primary">Rp 0</span>
                     <input type="hidden" name="total_harga" id="input-total-harga" value="0">
                 </div>
 
-                <div class="bg-teal-50/70 border border-teal-100 rounded-xl p-4 flex items-start gap-3 mt-2">
-                    <i class="ph-fill ph-info text-primary text-xl flex-shrink-0"></i>
-                    <p class="text-xs text-slate-600 leading-relaxed pt-0.5">
-                        Pembayaran sebesar total harga di atas dilakukan <b>langsung di kasir toko</b>. Tunjukkan Nomor
-                        Pesanan yang akan Anda dapatkan setelah klik tombol di bawah.
+                <!-- Info Pembayaran -->
+                <div class="bg-teal-50/50 border border-teal-100 rounded-xl p-4 flex items-start gap-3">
+                    <i class="ph-fill ph-info text-primary text-xl mt-0.5 flex-shrink-0"></i>
+                    <p class="text-xs text-slate-600 leading-relaxed">
+                        Pembayaran sebesar total harga di atas dilakukan <b>langsung di kasir toko</b>. Tunjukkan Nomor Pesanan yang akan Anda dapatkan setelah klik tombol di bawah.
                     </p>
                 </div>
 
-                <div class="pt-4">
+                <!-- Tombol Konfirmasi -->
+                <div class="pt-2">
                     <button type="submit"
-                        class="w-full bg-primary hover:bg-primaryHover text-white py-4 rounded-xl font-bold text-sm shadow-sm transition-all flex items-center justify-center gap-2">
+                        class="w-full bg-primary hover:bg-primaryHover text-white py-3.5 rounded-xl font-bold text-sm transition-all flex items-center justify-center gap-2 shadow-lg shadow-primary/20 hover:shadow-xl hover:-translate-y-0.5">
                         <i class="ph-bold ph-check-circle text-lg"></i> Konfirmasi Booking
                     </button>
                 </div>
-
             </form>
         </div>
-    </main>
+    </div>
 
+    <!-- Script Kalkulasi -->
     <script>
         document.addEventListener("DOMContentLoaded", function() {
             const productSelect = document.getElementById('produk');
@@ -182,6 +177,7 @@
 
             const urlParams = new URLSearchParams(window.location.search);
             const produkNameURL = urlParams.get('produk');
+            const qtyURL = urlParams.get('qty');
 
             if (produkNameURL) {
                 const target = produkNameURL.trim().toLowerCase();
@@ -193,12 +189,14 @@
                 });
             }
 
-            calculateTotal();
+            if (qtyURL) {
+                jumlahInput.value = parseInt(qtyURL, 10) || 1;
+            }
 
+            calculateTotal();
             productSelect.addEventListener('change', calculateTotal);
             jumlahInput.addEventListener('input', calculateTotal);
         });
     </script>
 </body>
-
 </html>
