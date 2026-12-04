@@ -14,8 +14,8 @@
                     Pusat aksesori, sparepart original & servis HP bergaransi real-time.
                 </p>
                 <p class="text-slate-400 flex items-center gap-1.5">
-                    <i class="ph-fill ph-map-pin text-primary text-sm"></i> Jl. Utama Asia Phone No. 12 &bull;
-                    <span class="text-slate-300">+62 812-3456-7890</span>
+                    <i class="ph-fill ph-map-pin text-primary text-sm"></i> Jl. Hangtuah Ujung No 236 A &bull;
+                    <span class="text-slate-300">+62 812-6666-2168</span>
                 </p>
             </div>
 
@@ -28,11 +28,11 @@
                     <tbody class="divide-y divide-slate-800">
                         <tr>
                             <td class="py-1 text-slate-400">Senin - Jumat</td>
-                            <td class="py-1 text-right font-medium text-white">09.00 - 21.00</td>
+                            <td class="py-1 text-right font-medium text-white">11.00 - 21.00</td>
                         </tr>
                         <tr>
                             <td class="py-1 text-slate-400">Sabtu</td>
-                            <td class="py-1 text-right font-medium text-white">09.00 - 22.00</td>
+                            <td class="py-1 text-right font-medium text-white">10.00 - 22.00</td>
                         </tr>
                         <tr>
                             <td class="py-1 text-slate-400">Minggu</td>
