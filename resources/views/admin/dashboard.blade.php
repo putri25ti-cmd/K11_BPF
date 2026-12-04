@@ -132,7 +132,7 @@
                         $raw = $map[(int) $raw] ?? 'Pelanggan';
                     }
                     $clean = trim((string) ($raw ?? ''));
-                    return $clean !== '' ? ucfirst(strtolower($clean)) : 'Pelanggan';
+                    return $clean !== '' ? ucwords(strtolower(str_replace('_', ' ', $clean))) : 'Pelanggan';
                 };
 
                 $isStatusAktif = function ($raw) {
@@ -143,7 +143,7 @@
                         return (int) $raw === 1;
                     }
                     if ($raw === null || trim((string) $raw) === '') {
-                        return true;
+                        return false;
                     }
                     $val = strtolower(trim((string) $raw));
                     if (
@@ -159,121 +159,38 @@
                     return in_array($val, ['aktif', 'active', '1', 'true', 'on'], true);
                 };
 
-                $extractNama = function ($row) {
-                    $data = is_object($row) ? (method_exists($row, 'getAttributes') ? $row->getAttributes() : get_object_vars($row)) : (is_array($row) ? $row : []);
-                    $val = $data['name']
-                        ?? $data['nama']
-                        ?? $data['nama_pelanggan']
-                        ?? $data['nama_lengkap']
-                        ?? $data['username']
-                        ?? null;
-                    $clean = trim((string) ($val ?? ''));
-                    return $clean !== '' ? $clean : 'User';
-                };
-
-                $extractEmail = function ($row) {
-                    $data = is_object($row) ? (method_exists($row, 'getAttributes') ? $row->getAttributes() : get_object_vars($row)) : (is_array($row) ? $row : []);
-                    $val = $data['email'] ?? $data['surel'] ?? '';
-                    return trim((string) $val);
-                };
-
-                $extractPeran = function ($row) use ($formatPeran) {
-                    $data = is_object($row) ? (method_exists($row, 'getAttributes') ? $row->getAttributes() : get_object_vars($row)) : (is_array($row) ? $row : []);
-                    $val = $data['role']
-                        ?? $data['peran']
-                        ?? $data['level']
-                        ?? $data['tipe']
-                        ?? $data['jabatan']
-                        ?? $data['role_name']
-                        ?? $data['role_id']
-                        ?? null;
-                    return $formatPeran($val);
-                };
-
-                $extractRawStatus = function ($row) {
-                    $data = is_object($row) ? (method_exists($row, 'getAttributes') ? $row->getAttributes() : get_object_vars($row)) : (is_array($row) ? $row : []);
-                    foreach (['status', 'status_akun', 'is_active', 'aktif', 'state'] as $kolom) {
-                        if (array_key_exists($kolom, $data)) {
-                            return $data[$kolom];
-                        }
-                    }
-                    return 'Aktif';
-                };
-
-                $semuaActiveRows = collect($active_users ?? []);
-
-                if ($semuaActiveRows->isEmpty()) {
-                    try {
-                        if (class_exists(\App\Models\User::class)) {
-                            $rowsUser = \App\Models\User::query()->orderBy('id')->get();
-                            $semuaActiveRows = $rowsUser
-                                ->filter(function ($u) use ($extractRawStatus, $isStatusAktif) {
-                                    return $isStatusAktif($extractRawStatus($u));
-                                })
-                                ->map(function ($u) use ($extractNama, $extractEmail, $extractPeran) {
-                                    return [
-                                        'nama'   => $extractNama($u),
-                                        'email'  => $extractEmail($u),
-                                        'peran'  => $extractPeran($u),
-                                        'status' => 'Aktif',
-                                    ];
-                                });
-                        } elseif (\Illuminate\Support\Facades\Schema::hasTable('users')) {
-                            $rowsUser = \Illuminate\Support\Facades\DB::table('users')->orderBy('id')->get();
-                            $semuaActiveRows = $rowsUser
-                                ->filter(function ($u) use ($extractRawStatus, $isStatusAktif) {
-                                    return $isStatusAktif($extractRawStatus($u));
-                                })
-                                ->map(function ($u) use ($extractNama, $extractEmail, $extractPeran) {
-                                    return [
-                                        'nama'   => $extractNama($u),
-                                        'email'  => $extractEmail($u),
-                                        'peran'  => $extractPeran($u),
-                                        'status' => 'Aktif',
-                                    ];
-                                });
-                        } elseif (class_exists(\App\Models\Pelanggan::class)) {
-                            $rowsPelanggan = \App\Models\Pelanggan::query()->orderBy('id')->get();
-                            $semuaActiveRows = $rowsPelanggan
-                                ->filter(function ($p) use ($extractRawStatus, $isStatusAktif) {
-                                    return $isStatusAktif($extractRawStatus($p));
-                                })
-                                ->map(function ($p) use ($extractNama, $extractEmail, $extractPeran) {
-                                    return [
-                                        'nama'   => $extractNama($p),
-                                        'email'  => $extractEmail($p),
-                                        'peran'  => $extractPeran($p),
-                                        'status' => 'Aktif',
-                                    ];
-                                });
-                        } elseif (\Illuminate\Support\Facades\Schema::hasTable('pelanggan')) {
-                            $rowsPelanggan = \Illuminate\Support\Facades\DB::table('pelanggan')->orderBy('id')->get();
-                            $semuaActiveRows = $rowsPelanggan
-                                ->filter(function ($p) use ($extractRawStatus, $isStatusAktif) {
-                                    return $isStatusAktif($extractRawStatus($p));
-                                })
-                                ->map(function ($p) use ($extractNama, $extractEmail, $extractPeran) {
-                                    return [
-                                        'nama'   => $extractNama($p),
-                                        'email'  => $extractEmail($p),
-                                        'peran'  => $extractPeran($p),
-                                        'status' => 'Aktif',
-                                    ];
-                                });
-                        }
-                    } catch (\Throwable $e) {
-                        $semuaActiveRows = collect();
-                    }
-                } else {
-                    $semuaActiveRows = $semuaActiveRows
-                        ->filter(function ($item) use ($extractRawStatus, $isStatusAktif) {
-                            return $isStatusAktif($extractRawStatus($item));
+                if (isset($active_users)) {
+                    $semuaActiveRows = collect($active_users)
+                        ->filter(function ($item) use ($isStatusAktif) {
+                            $status = is_array($item) ? ($item['status'] ?? '') : ($item->status ?? '');
+                            return $isStatusAktif($status);
                         })
-                        ->map(function ($item) use ($extractNama, $extractEmail, $extractPeran) {
+                        ->map(function ($item) use ($formatPeran) {
+                            if (is_array($item)) {
+                                return [
+                                    'nama'   => $item['nama'] ?? $item['name'] ?? 'Pelanggan',
+                                    'email'  => $item['email'] ?? '',
+                                    'peran'  => $formatPeran($item['peran'] ?? $item['role'] ?? 'Pelanggan'),
+                                    'status' => 'Aktif',
+                                ];
+                            }
                             return [
-                                'nama'   => $extractNama($item),
-                                'email'  => $extractEmail($item),
-                                'peran'  => $extractPeran($item),
+                                'nama'   => $item->user->name ?? $item->name ?? 'Pelanggan',
+                                'email'  => $item->user->email ?? $item->email ?? '',
+                                'peran'  => $formatPeran($item->user->role ?? $item->role ?? 'Pelanggan'),
+                                'status' => 'Aktif',
+                            ];
+                        });
+                } else {
+                    $semuaActiveRows = \App\Models\Pelanggan::with('user')
+                        ->where('status', 'Aktif')
+                        ->orderBy('id')
+                        ->get()
+                        ->map(function ($p) use ($formatPeran) {
+                            return [
+                                'nama'   => $p->user->name ?? 'Pelanggan',
+                                'email'  => $p->user->email ?? '',
+                                'peran'  => $formatPeran($p->user->role ?? 'Pelanggan'),
                                 'status' => 'Aktif',
                             ];
                         });
@@ -324,8 +241,8 @@
 
                 <!-- Kolom Kanan: Pengguna Aktif -->
                 <div class="col-lg-5">
-                    <div class="card shadow-sm h-100 overflow-hidden" style="border-top: 3px solid #14B8A6; border-radius: 10px;">
-                        <!-- Header: Pengguna Aktif + badge di kiri, Lihat Semua > di ujung kanan -->
+                    <div class="card shadow-sm h-100 d-flex flex-column overflow-hidden" style="border-top: 3px solid #14B8A6; border-radius: 10px;">
+                        <!-- Header: Pengguna Aktif + badge di kiri, Tombol Lihat Semua di ujung kanan -->
                         <div class="card-header d-flex align-items-center justify-content-between py-2 px-3 border-bottom"
                             style="background-color: #f0fdfa;">
                             <div class="d-flex align-items-center gap-2">
@@ -337,15 +254,15 @@
                                 </span>
                             </div>
                             <a href="{{ route('pelanggan.index') }}"
-                                class="text-decoration-none fw-medium small d-inline-flex align-items-center gap-1 ms-auto"
-                                style="color: #0d9488;">
-                                Lihat Semua <i class="bi bi-chevron-right" style="font-size: 0.75rem;"></i>
+                                class="btn btn-sm rounded-pill px-3 py-1 fw-medium text-white shadow-sm d-inline-flex align-items-center gap-1 ms-auto"
+                                style="background-color: #0d9488; border-color: #0d9488; font-size: 0.78rem;">
+                                Lihat Semua <i class="bi bi-chevron-right" style="font-size: 0.72rem;"></i>
                             </a>
                         </div>
 
-                        <!-- Tabel Daftar Pengguna Aktif -->
-                        <div class="card-body p-0 d-flex flex-column justify-content-between">
-                            <div class="table-responsive px-3 pt-1">
+                        <!-- Tabel Daftar Pengguna Aktif (flex-grow-1 mendorong footer ke paling bawah) -->
+                        <div class="card-body p-0 d-flex flex-column flex-grow-1">
+                            <div class="table-responsive px-3 pt-1 flex-grow-1">
                                 <table class="table align-middle mb-0 w-100">
                                     <thead>
                                         <tr style="border-bottom: 1px solid #e2e8f0;">
@@ -414,8 +331,8 @@
                                 </table>
                             </div>
 
-                            <!-- Footer: Kiri "Menampilkan X dari Y pengguna", Kanan tanda panah > -->
-                            <div class="px-3 py-2 d-flex align-items-center justify-content-between"
+                            <!-- Footer: Diletakkan paling bawah kartu dengan mt-auto -->
+                            <div class="px-3 py-2 mt-auto d-flex align-items-center justify-content-between"
                                 style="background-color: #e6f7f4; border-top: 1px solid #d1fae5; font-size: 0.8rem; color: #475569;">
                                 <span>Menampilkan {{ $daftarPenggunaTampil->count() }} dari {{ $totalPenggunaCount }} pengguna</span>
                                 <div class="d-flex align-items-center gap-1">
