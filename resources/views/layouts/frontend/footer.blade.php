@@ -42,22 +42,9 @@
                 </table>
             </div>
 
-            <!-- Kolom 3: Navigasi & Sosial Media -->
-            <div class="md:text-right flex flex-col justify-between">
-                <div>
-                    <h4
-                        class="text-white font-semibold uppercase tracking-wider mb-2 md:border-r-2 md:border-primary md:pr-2 border-l-2 md:border-l-0 border-primary pl-2 md:pl-0">
-                        Menu Cepat
-                    </h4>
-                    <div class="flex flex-wrap md:justify-end gap-4 text-slate-400 font-medium">
-                        <a href="{{ route('home') }}" class="hover:text-primary transition-colors">Beranda</a>
-                        <a href="{{ route('katalog') }}" class="hover:text-primary transition-colors">Katalog</a>
-                        <a href="{{ route('cek-servis') }}" class="hover:text-primary transition-colors">Cek
-                            Servis</a>
-                    </div>
-                </div>
-
-                <div class="flex md:justify-end items-center gap-2 mt-3">
+            <!-- Kolom 3: Sosial Media -->
+            <div class="md:text-right flex flex-col justify-end">
+                <div class="flex md:justify-end items-center gap-2">
                     <a href="#"
                         class="px-2.5 py-1 rounded bg-slate-800 hover:bg-primary text-white transition-colors inline-flex items-center gap-1 border border-slate-700">
                         <i class="ph-fill ph-whatsapp-logo text-sm"></i> WhatsApp
