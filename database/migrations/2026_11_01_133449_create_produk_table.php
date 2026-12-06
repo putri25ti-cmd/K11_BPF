@@ -16,8 +16,9 @@ return new class extends Migration
             $table->string('nama_produk');
             $table->string('foto')->nullable();
             $table->string('kategori');
-            $table->decimal('harga', 12, 2); // Menggunakan decimal untuk harga
+            $table->decimal('harga', 12, 2);
             $table->integer('stok');
+            $table->string('deskripsi', 255)->nullable();
             $table->timestamps();
         });
     }

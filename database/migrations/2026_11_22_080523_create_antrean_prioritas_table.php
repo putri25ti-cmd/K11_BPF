@@ -23,7 +23,7 @@ return new class extends Migration
             $table->foreignId('disetujui_oleh')->nullable()->constrained('users')->nullOnDelete();
 
             // Status pengerjaan di jalur prioritas
-            $table->enum('status_prioritas', ['Menunggu Dikerjakan', 'Sedang Dikerjakan', 'Selesai'])->default('Menunggu Dikerjakan');
+            $table->string('status_prioritas', 50)->default('Menunggu Dikerjakan');
 
             $table->timestamps();
         });

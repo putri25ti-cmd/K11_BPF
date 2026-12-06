@@ -18,8 +18,10 @@ return new class extends Migration
             $table->text('keluhan_kerusakan');
             $table->string('status_servis', 50)->default('Menunggu Konfirmasi');
             $table->decimal('total_biaya', 10, 2)->nullable();
+            $table->string('status_konfirmasi_biaya', 40)->nullable();
+            $table->string('catatan_biaya', 255)->nullable();
             $table->string('status_pembayaran', 50)->default('Belum Lunas');
-            $table->string('metode_pembayaran', 50)->default('Tunai');
+            $table->string('metode_pembayaran', 50)->default('Bayar di Tempat');
             $table->timestamps();
         });
     }
