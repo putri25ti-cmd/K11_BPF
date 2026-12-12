@@ -74,11 +74,35 @@
                                     </thead>
                                     <tbody>
                                         @forelse ($data_produk as $produk)
+                                            @php
+                                                $fotoSrc = '';
+                                                if (!empty($produk->foto)) {
+                                                    $pathFoto = ltrim($produk->foto, '/');
+                                                    if (str_starts_with($pathFoto, 'http')) {
+                                                        $fotoSrc = $pathFoto;
+                                                    } elseif (str_starts_with($pathFoto, 'assets-admin/')) {
+                                                        $fotoSrc = asset($pathFoto);
+                                                    } else {
+                                                        $pathStorage = str_starts_with($pathFoto, 'produk/')
+                                                            ? $pathFoto
+                                                            : 'produk/' . $pathFoto;
+                                                        $fotoSrc = asset('storage/' . $pathStorage);
+                                                    }
+                                                }
+
+                                                $badgeKategori = match ($produk->kategori) {
+                                                    'Casing & Pelindung' => 'background-color: #0ea5e9; color: #ffffff;',
+                                                    'Charger & Kabel' => 'background-color: #14b8a6; color: #ffffff;',
+                                                    'Sparepart' => 'background-color: #f59e0b; color: #ffffff;',
+                                                    'Audio & Lainnya' => 'background-color: #6366f1; color: #ffffff;',
+                                                    default => 'background-color: #64748b; color: #ffffff;',
+                                                };
+                                            @endphp
                                             <tr>
                                                 <td>{{ $data_produk->firstItem() + $loop->index }}</td>
                                                 <td>
-                                                    @if ($produk->foto)
-                                                        <img src="{{ asset('storage/produk/' . $produk->foto) }}"
+                                                    @if ($fotoSrc)
+                                                        <img src="{{ $fotoSrc }}"
                                                             alt="{{ $produk->nama_produk }}" class="img-thumbnail"
                                                             style="width: 50px; height: 50px; object-fit: cover;">
                                                     @else
@@ -87,7 +111,10 @@
                                                 </td>
                                                 <td>{{ $produk->nama_produk }}</td>
                                                 <td>
-                                                    <span class="badge text-bg-secondary">{{ $produk->kategori }}</span>
+                                                    <span class="badge rounded-2 px-3 py-1 fw-semibold"
+                                                        style="{{ $badgeKategori }}">
+                                                        {{ $produk->kategori }}
+                                                    </span>
                                                 </td>
                                                 <td>Rp {{ number_format($produk->harga, 0, ',', '.') }}</td>
                                                 <td>

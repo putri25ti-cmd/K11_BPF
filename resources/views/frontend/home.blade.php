@@ -8,7 +8,8 @@
 
                 <!-- Left: Headline & Tracking Card -->
                 <div class="lg:col-span-7 flex flex-col justify-center">
-                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-50 border border-teal-100 text-xs font-semibold text-primary mb-5 self-start">
+                    <div
+                        class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-50 border border-teal-100 text-xs font-semibold text-primary mb-5 self-start">
                         <span class="w-1.5 h-1.5 rounded-full bg-primary"></span>
                         Layanan Servis & Stok Real-Time
                     </div>
@@ -22,9 +23,11 @@
                     </p>
 
                     <!-- Tracking Card -->
-                    <div class="bg-white p-6 sm:p-8 rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.08)] border border-slate-100">
+                    <div
+                        class="bg-white p-6 sm:p-8 rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.08)] border border-slate-100">
                         <div class="mb-4">
-                            <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Lacak Nota Digital</span>
+                            <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Lacak Nota
+                                Digital</span>
                         </div>
 
                         <form action="{{ route('cek-servis') }}" method="GET" class="flex flex-col sm:flex-row gap-4">
@@ -117,23 +120,31 @@
             <!-- Product Grid -->
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
                 @foreach ($produks as $produk)
+                    @php
+                        $fotoSrc =
+                            "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='300' viewBox='0 0 400 300'%3E%3Crect fill='%23f1f5f9' width='400' height='300'/%3E%3Ctext fill='%2394a3b8' font-family='sans-serif' font-size='16' x='50%25' y='50%25' text-anchor='middle' dominant-baseline='middle'%3EBelum Ada Foto%3C/text%3E%3C/svg%3E";
+
+                        if (!empty($produk->foto)) {
+                            $pathFoto = ltrim($produk->foto, '/');
+                            if (str_starts_with($pathFoto, 'http')) {
+                                $fotoSrc = $pathFoto;
+                            } elseif (str_starts_with($pathFoto, 'assets-admin/')) {
+                                $fotoSrc = asset($pathFoto);
+                            } else {
+                                $pathStorage = str_starts_with($pathFoto, 'produk/')
+                                    ? $pathFoto
+                                    : 'produk/' . $pathFoto;
+                                $fotoSrc = asset('storage/' . $pathStorage);
+                            }
+                        }
+                    @endphp
+
                     <div data-category="{{ strtolower($produk->kategori) }}"
                         class="product-card bg-white rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md transition-all overflow-hidden flex flex-col group min-w-0">
 
                         <div class="relative h-48 bg-slate-100 overflow-hidden">
-                            @php
-                                $fotoUrl =
-                                    "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='300' viewBox='0 0 400 300'%3E%3Crect fill='%23f1f5f9' width='400' height='300'/%3E%3Ctext fill='%2394a3b8' font-family='sans-serif' font-size='16' x='50%25' y='50%25' text-anchor='middle' dominant-baseline='middle'%3EBelum Ada Foto%3C/text%3E%3C/svg%3E";
-                                if ($produk->foto) {
-                                    $fotoUrl = str_starts_with($produk->foto, 'http')
-                                        ? $produk->foto
-                                        : asset('storage/produk/' . $produk->foto);
-                                }
-                            @endphp
-
-                            <img src="{{ $fotoUrl }}" alt="{{ $produk->nama_produk }}"
+                            <img src="{{ $fotoSrc }}" alt="{{ $produk->nama_produk }}"
                                 class="object-cover w-full h-full group-hover:scale-105 transition-transform duration-300">
-
                             <div
                                 class="absolute top-3 left-3 bg-white/95 backdrop-blur-sm text-emerald-700 text-xs font-semibold px-2.5 py-1 rounded-full shadow-sm flex items-center gap-1.5">
                                 <span class="w-1.5 h-1.5 bg-success rounded-full"></span> Stok: {{ $produk->stok }}

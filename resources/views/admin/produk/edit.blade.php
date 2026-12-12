@@ -43,9 +43,22 @@
                                 <!-- INPUT FOTO PRODUK (DENGAN PREVIEW FOTO LAMA) -->
                                 <div class="mb-3">
                                     <label for="foto" class="form-label">Foto Produk</label>
-                                    @if ($produk->foto)
+                                    @if (!empty($produk->foto))
+                                        @php
+                                            $pathFotoLama = ltrim($produk->foto, '/');
+                                            if (str_starts_with($pathFotoLama, 'http')) {
+                                                $previewFoto = $pathFotoLama;
+                                            } elseif (str_starts_with($pathFotoLama, 'assets-admin/')) {
+                                                $previewFoto = asset($pathFotoLama);
+                                            } else {
+                                                $pathStorageLama = str_starts_with($pathFotoLama, 'produk/')
+                                                    ? $pathFotoLama
+                                                    : 'produk/' . $pathFotoLama;
+                                                $previewFoto = asset('storage/' . $pathStorageLama);
+                                            }
+                                        @endphp
                                         <div class="mb-2">
-                                            <img src="{{ asset('storage/produk/' . $produk->foto) }}" alt="Foto Produk"
+                                            <img src="{{ $previewFoto }}" alt="Foto Produk"
                                                 class="img-thumbnail" style="width: 80px; height: 80px; object-fit: cover;">
                                         </div>
                                     @endif
@@ -55,10 +68,32 @@
                                         WEBP.</div>
                                 </div>
 
+                                @php
+                                    $opsiKategori = [
+                                        'Casing & Pelindung',
+                                        'Charger & Kabel',
+                                        'Sparepart',
+                                        'Audio & Lainnya',
+                                    ];
+                                    $kategoriDipilih = old('kategori', $produk->kategori);
+                                @endphp
                                 <div class="mb-3">
                                     <label for="kategori" class="form-label">Kategori</label>
-                                    <input type="text" class="form-control" id="kategori" name="kategori"
-                                        value="{{ old('kategori', $produk->kategori) }}" required>
+                                    <select class="form-select" id="kategori" name="kategori" required>
+                                        <option value="" disabled {{ empty($kategoriDipilih) ? 'selected' : '' }}>
+                                            -- Pilih Kategori --
+                                        </option>
+                                        @if (!empty($kategoriDipilih) && !in_array($kategoriDipilih, $opsiKategori))
+                                            <option value="{{ $kategoriDipilih }}" selected>
+                                                {{ $kategoriDipilih }} (Kategori Lama)
+                                            </option>
+                                        @endif
+                                        @foreach ($opsiKategori as $kat)
+                                            <option value="{{ $kat }}" {{ $kategoriDipilih === $kat ? 'selected' : '' }}>
+                                                {{ $kat }}
+                                            </option>
+                                        @endforeach
+                                    </select>
                                 </div>
                                 <div class="mb-3">
                                     <label for="harga" class="form-label">Harga (Rp)</label>

@@ -35,7 +35,7 @@
                                 <div class="mb-3">
                                     <label for="nama_produk" class="form-label">Nama Produk</label>
                                     <input type="text" class="form-control" id="nama_produk" name="nama_produk"
-                                        placeholder="Masukkan nama produk" required>
+                                        value="{{ old('nama_produk') }}" placeholder="Masukkan nama produk" required>
                                 </div>
 
                                 <div class="mb-3">
@@ -45,25 +45,42 @@
                                     <div class="form-text">Format: JPG, JPEG, PNG, atau WEBP.</div>
                                 </div>
 
+                                @php
+                                    $opsiKategori = [
+                                        'Casing & Pelindung',
+                                        'Charger & Kabel',
+                                        'Sparepart',
+                                        'Audio & Lainnya',
+                                    ];
+                                    $kategoriDipilih = old('kategori', '');
+                                @endphp
                                 <div class="mb-3">
                                     <label for="kategori" class="form-label">Kategori</label>
-                                    <input type="text" class="form-control" id="kategori" name="kategori"
-                                        placeholder="Contoh: Aksesoris / Suku Cadang" required>
+                                    <select class="form-select" id="kategori" name="kategori" required>
+                                        <option value="" disabled {{ $kategoriDipilih === '' ? 'selected' : '' }}>
+                                            -- Pilih Kategori --
+                                        </option>
+                                        @foreach ($opsiKategori as $kat)
+                                            <option value="{{ $kat }}" {{ $kategoriDipilih === $kat ? 'selected' : '' }}>
+                                                {{ $kat }}
+                                            </option>
+                                        @endforeach
+                                    </select>
                                 </div>
                                 <div class="mb-3">
                                     <label for="harga" class="form-label">Harga (Rp)</label>
                                     <input type="number" class="form-control" id="harga" name="harga"
-                                        placeholder="Masukkan harga produk" required>
+                                        value="{{ old('harga') }}" placeholder="Masukkan harga produk" required>
                                 </div>
                                 <div class="mb-3">
                                     <label for="stok" class="form-label">Stok</label>
                                     <input type="number" class="form-control" id="stok" name="stok"
-                                        placeholder="Masukkan jumlah stok" required>
+                                        value="{{ old('stok') }}" placeholder="Masukkan jumlah stok" required>
                                 </div>
                                 <div class="mb-3">
                                     <label for="deskripsi" class="form-label">Deskripsi Produk</label>
                                     <textarea class="form-control" id="deskripsi" name="deskripsi" rows="4"
-                                        placeholder="Masukkan deskripsi, spesifikasi, atau detail produk"></textarea>
+                                        placeholder="Masukkan deskripsi, spesifikasi, atau detail produk">{{ old('deskripsi') }}</textarea>
                                 </div>
                             </div>
                             <div class="card-footer">

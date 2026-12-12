@@ -78,13 +78,21 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
                 @forelse ($produks as $produk)
                     @php
-                        $fotoUrl =
+                        $fotoSrc =
                             "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='300' viewBox='0 0 400 300'%3E%3Crect fill='%23f1f5f9' width='400' height='300'/%3E%3Ctext fill='%2394a3b8' font-family='sans-serif' font-size='16' x='50%25' y='50%25' text-anchor='middle' dominant-baseline='middle'%3EBelum Ada Foto%3C/text%3E%3C/svg%3E";
 
                         if (!empty($produk->foto)) {
-                            $fotoUrl = str_starts_with($produk->foto, 'http')
-                                ? $produk->foto
-                                : asset('storage/produk/' . $produk->foto);
+                            $pathFoto = ltrim($produk->foto, '/');
+                            if (str_starts_with($pathFoto, 'http')) {
+                                $fotoSrc = $pathFoto;
+                            } elseif (str_starts_with($pathFoto, 'assets-admin/')) {
+                                $fotoSrc = asset($pathFoto);
+                            } else {
+                                $pathStorage = str_starts_with($pathFoto, 'produk/')
+                                    ? $pathFoto
+                                    : 'produk/' . $pathFoto;
+                                $fotoSrc = asset('storage/' . $pathStorage);
+                            }
                         }
                     @endphp
 
@@ -93,7 +101,7 @@
                         <div class="relative h-48 bg-slate-100 flex items-center justify-center overflow-hidden">
                             <a href="{{ route('katalog.show', $produk->id) }}"
                                 class="w-full h-full flex items-center justify-center">
-                                <img src="{{ $fotoUrl }}" alt="{{ $produk->nama_produk }}"
+                                <img src="{{ $fotoSrc }}" alt="{{ $produk->nama_produk }}"
                                     class="object-cover w-full h-full group-hover:scale-105 transition-transform duration-300">
                             </a>
                             <div
@@ -112,7 +120,8 @@
                         </div>
 
                         <div class="p-4 flex flex-col flex-grow">
-                            <a href="{{ route('katalog.show', $produk->id) }}" class="hover:text-primary transition-colors">
+                            <a href="{{ route('katalog.show', $produk->id) }}"
+                                class="hover:text-primary transition-colors">
                                 <h3 class="font-semibold text-slate-800 text-lg mb-1 leading-tight line-clamp-1"
                                     title="{{ $produk->nama_produk }}">
                                     {{ $produk->nama_produk }}

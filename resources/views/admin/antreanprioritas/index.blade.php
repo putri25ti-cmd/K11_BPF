@@ -256,7 +256,7 @@
                         @csrf
                         <div class="modal-header">
                             <h5 class="modal-title fw-bold">
-                                Selesaikan Pengerjaan — {{ $srv->nomor_tiket ?? '-' }}
+                                Update Status & Biaya — {{ $srv->nomor_tiket ?? '-' }}
                             </h5>
                             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                         </div>

@@ -2,20 +2,28 @@
 
 @section('content')
     @php
-        $fallbackImg = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='450' viewBox='0 0 600 450'%3E%3Crect fill='%23f1f5f9' width='600' height='450'/%3E%3Ctext fill='%2394a3b8' font-family='sans-serif' font-size='20' x='50%25' y='50%25' text-anchor='middle' dominant-baseline='middle'%3EBelum Ada Foto%3C/text%3E%3C/svg%3E";
+        // Menampilkan tulisan "Belum Ada Foto" jika produk tidak memiliki foto
+        $fallbackImg =
+            "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='450' viewBox='0 0 600 450'%3E%3Crect fill='%23f1f5f9' width='600' height='450'/%3E%3Ctext fill='%2394a3b8' font-family='sans-serif' font-size='20' x='50%25' y='50%25' text-anchor='middle' dominant-baseline='middle'%3EBelum Ada Foto%3C/text%3E%3C/svg%3E";
 
         $fotoUtama = $fallbackImg;
         if (!empty($produk->foto)) {
-            $fotoUtama = str_starts_with($produk->foto, 'http')
-                ? $produk->foto
-                : asset('storage/produk/' . $produk->foto);
+            $pathFoto = ltrim($produk->foto, '/');
+            if (str_starts_with($pathFoto, 'http')) {
+                $fotoUtama = $pathFoto;
+            } elseif (str_starts_with($pathFoto, 'assets-admin/')) {
+                $fotoUtama = asset($pathFoto);
+            } else {
+                $pathStorage = str_starts_with($pathFoto, 'produk/')
+                    ? $pathFoto
+                    : 'produk/' . $pathFoto;
+                $fotoUtama = asset('storage/' . $pathStorage);
+            }
         }
 
-        $deskripsiProduk = $produk->deskripsi
-            ?? $produk->deskripsi_produk
-            ?? $produk->keterangan
-            ?? $produk->spesifikasi
-            ?? null;
+        $deskripsiProduk =
+            $produk->deskripsi ??
+            ($produk->deskripsi_produk ?? ($produk->keterangan ?? ($produk->spesifikasi ?? null)));
     @endphp
 
     <!-- ================= BREADCRUMB ================= -->
@@ -53,7 +61,8 @@
 
                     <!-- Kolom Kiri: Gambar Produk -->
                     <div class="lg:col-span-5">
-                        <div class="relative aspect-[4/3] bg-slate-100 rounded-2xl border border-slate-200 overflow-hidden flex items-center justify-center">
+                        <div
+                            class="relative aspect-[4/3] bg-slate-100 rounded-2xl border border-slate-200 overflow-hidden flex items-center justify-center">
                             <img src="{{ $fotoUtama }}" alt="{{ $produk->nama_produk }}"
                                 class="w-full h-full object-cover">
                             @if (!empty($produk->kategori))
@@ -75,17 +84,20 @@
                             @endif
 
                             @if (($produk->stok ?? 0) > 4)
-                                <span class="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full bg-emerald-100 text-emerald-700">
+                                <span
+                                    class="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full bg-emerald-100 text-emerald-700">
                                     <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
                                     Stok: {{ $produk->stok }}
                                 </span>
                             @elseif (($produk->stok ?? 0) > 0)
-                                <span class="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full bg-amber-100 text-amber-800">
+                                <span
+                                    class="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full bg-amber-100 text-amber-800">
                                     <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
                                     Stok Terbatas: {{ $produk->stok }}
                                 </span>
                             @else
-                                <span class="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full bg-rose-100 text-rose-700">
+                                <span
+                                    class="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full bg-rose-100 text-rose-700">
                                     <span class="w-2 h-2 rounded-full bg-rose-500"></span>
                                     Stok Habis
                                 </span>
@@ -106,7 +118,8 @@
                                 class="w-20 px-3 py-2.5 border border-slate-200 rounded-xl text-sm font-semibold text-slate-800">
 
                             @if (($produk->stok ?? 0) > 0)
-                                <button type="button" onclick="bookingProdukDetail('{{ addslashes($produk->nama_produk) }}')"
+                                <button type="button"
+                                    onclick="bookingProdukDetail('{{ addslashes($produk->nama_produk) }}')"
                                     class="bg-primary hover:bg-primaryHover text-white px-6 py-2.5 rounded-xl font-semibold text-sm transition-colors inline-flex items-center gap-2">
                                     <i class="ph-bold ph-shopping-cart"></i> Booking (1x24 Jam)
                                 </button>
@@ -141,9 +154,21 @@
                     <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6">
                         @foreach ($produkTerkait as $item)
                             @php
-                                $itemFoto = !empty($item->foto)
-                                    ? (str_starts_with($item->foto, 'http') ? $item->foto : asset('storage/produk/' . $item->foto))
-                                    : $fallbackImg;
+                                $itemFoto = $fallbackImg;
+                                if (!empty($item->foto)) {
+                                    $pathItem = ltrim($item->foto, '/');
+                                    if (str_starts_with($pathItem, 'http')) {
+                                        $itemFoto = $pathItem;
+                                    } elseif (str_starts_with($pathItem, 'assets-admin/')) {
+                                        $itemFoto = asset($pathItem);
+                                    } else {
+                                        $pathStorageItem = str_starts_with($pathItem, 'produk/')
+                                            ? $pathItem
+                                            : 'produk/' . $pathItem;
+                                        // Jika menggunakan foto upload dari komputer
+                                        $itemFoto = asset('storage/' . $pathStorageItem);
+                                    }
+                                }
                             @endphp
                             <a href="{{ route('katalog.show', $item->id) }}"
                                 class="bg-white rounded-xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow overflow-hidden flex flex-col group">

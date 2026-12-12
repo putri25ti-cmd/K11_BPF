@@ -73,30 +73,35 @@
                                 </thead>
                                 <tbody>
                                     @forelse ($data_pelanggan as $p)
+                                        @php
+                                            $role = strtolower($p->user?->role ?? 'pelanggan');
+                                            $badgePeranStyle = match ($role) {
+                                                'pelanggan'            => 'background-color: #14b8a6; color: #ffffff;',
+                                                'karyawan'             => 'background-color: #0ea5e9; color: #ffffff;',
+                                                'teknisi'              => 'background-color: #6366f1; color: #ffffff;',
+                                                'admin', 'administrator' => 'background-color: #0f766e; color: #ffffff;',
+                                                default                => 'background-color: #64748b; color: #ffffff;',
+                                            };
+
+                                            $badgeStatusStyle = $p->status === 'Aktif'
+                                                ? 'background-color: #10b981; color: #ffffff;'
+                                                : 'background-color: #f43f5e; color: #ffffff;';
+                                        @endphp
                                         <tr>
                                             <td>{{ $data_pelanggan->firstItem() + $loop->index }}</td>
                                             <td>{{ $p->user->name ?? '-' }}</td>
                                             <td>{{ $p->user->email ?? '-' }}</td>
 
-                                            <!-- Kolom Peran dengan Badge Dinamis -->
+                                            <!-- Kolom Peran dengan Badge Kotak Sudut Tumpul -->
                                             <td>
-                                                @php
-                                                    $role = strtolower($p->user?->role ?? 'pelanggan');
-                                                    $badgeClass = match($role) {
-                                                        'admin', 'administrator' => 'bg-primary',
-                                                        'teknisi'                => 'bg-info text-dark',
-                                                        'karyawan'               => 'bg-warning text-dark',
-                                                        default                  => 'bg-secondary'
-                                                    };
-                                                @endphp
-                                                <span class="badge {{ $badgeClass }}">
+                                                <span class="badge rounded-2 px-3 py-1 fw-semibold" style="{{ $badgePeranStyle }}">
                                                     {{ ucfirst($role) }}
                                                 </span>
                                             </td>
 
                                             <td>{{ $p->nomor_hp }}</td>
                                             <td>
-                                                <span class="badge {{ $p->status == 'Aktif' ? 'bg-success' : 'bg-danger' }}">
+                                                <span class="badge rounded-2 px-3 py-1 fw-semibold" style="{{ $badgeStatusStyle }}">
                                                     {{ $p->status }}
                                                 </span>
                                             </td>
