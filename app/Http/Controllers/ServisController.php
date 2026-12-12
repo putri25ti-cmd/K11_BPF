@@ -12,6 +12,12 @@ class ServisController extends Controller
     public function index()
     {
         $data_servis = Servis::with(['pelanggan.user', 'antreanPrioritas'])
+            ->where(function ($query) {
+                $query->where('status_servis', 'Siap Diambil')
+                    ->orWhereDoesntHave('antreanPrioritas', function ($sub) {
+                        $sub->whereIn('status_prioritas', ['Prioritas Tinggi', 'Prioritas Rendah']);
+                    });
+            })
             ->latest()
             ->get();
 
